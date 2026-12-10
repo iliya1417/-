@@ -674,6 +674,22 @@ export const PARAMETRIC_FIELDS: ReadonlyArray<ParametricFieldDefinition> = [
     getValue: (s) => Math.round(s.otherDeductions),
   },
   {
+    id: 'deficitHours',
+    label: 'کسری ساعت (ساعت)',
+    category: 'deductions',
+    format: 'number',
+    summable: true,
+    getValue: (s) => Number(s.deficitHours) || 0,
+  },
+  {
+    id: 'deficitDeduction',
+    label: 'کسر کسری ساعت',
+    category: 'deductions',
+    format: 'money',
+    summable: true,
+    getValue: (s) => Math.round(s.deficitDeduction),
+  },
+  {
     id: 'totalDeductions',
     label: 'جمع کل کسورات',
     category: 'deductions',

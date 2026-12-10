@@ -390,6 +390,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(
     employees[0]?.id ?? null
   );
+  const [isAddCardOpen, setIsAddCardOpen] = useState(false);
 
   // Card 2 Inspector state (مشخصات تکمیلی، قرارداد، حساب بانکی و سوابق)
   const [inspectorPersonnelCode, setInspectorPersonnelCode] = useState('');
@@ -1015,7 +1016,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <datalist id="emp-work-location-options">
         {EMPLOYMENT_UNIT_OPTIONS.map((opt) => (
           <option key={opt} value={opt} />
@@ -1024,29 +1025,29 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
         <option value="شعبه غرب تهران" />
       </datalist>
 
-      {/* Compact Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">تعداد کل پرسنل</p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+      {/* Compact Colorful Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-gradient-to-l from-teal-50/70 via-white to-white border border-teal-200 rounded-xl px-4 py-2.5 shadow-2xs">
+          <p className="text-[11px] text-teal-800 font-semibold">تعداد کل پرسنل</p>
+          <p className="mt-0.5 text-xl font-bold text-slate-900 font-mono-num tabular-nums">
             {toPersianDigits(employees.length)}{' '}
-            <span className="text-xs font-normal text-slate-500">
+            <span className="text-xs font-medium text-teal-700">
               ({toPersianDigits(activeCount)} فعال)
             </span>
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">واحدهای خدمتی فعال</p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+        <div className="bg-gradient-to-l from-indigo-50/70 via-white to-white border border-indigo-200 rounded-xl px-4 py-2.5 shadow-2xs">
+          <p className="text-[11px] text-indigo-800 font-semibold">واحدهای خدمتی فعال</p>
+          <p className="mt-0.5 text-xl font-bold text-indigo-950 font-mono-num tabular-nums">
             {toPersianDigits(departments.length)}{' '}
             <span className="text-xs font-normal text-slate-500">واحد سازمانی</span>
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">
+        <div className="bg-gradient-to-l from-sky-50/70 via-white to-white border border-sky-200 rounded-xl px-4 py-2.5 shadow-2xs">
+          <p className="text-[11px] text-sky-800 font-semibold">
             ترکیب قرارداد پرسنل فعال
           </p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+          <p className="mt-0.5 text-xl font-bold text-sky-950 font-mono-num tabular-nums">
             {toPersianDigits(officialActiveCount)}{' '}
             <span className="text-xs font-normal text-slate-500">رسمی/بازنشسته</span>
             <span className="mx-1.5 text-slate-300 text-base">/</span>
@@ -1057,9 +1058,25 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
       </div>
 
       {/* Side-by-Side Excel Import & Export Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-        <div className="px-4 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+      <div className="bg-gradient-to-l from-teal-50/35 via-white to-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+        <div className="px-3.5 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!canManageEmployees}
+              onClick={() => {
+                setIsAddCardOpen(true);
+                window.setTimeout(() => {
+                  document
+                    .getElementById('add-employee-card')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 40);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-300 disabled:opacity-45 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap shrink-0"
+            >
+              <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>ثبت کارمند جدید</span>
+            </button>
             <button
               type="button"
               aria-expanded={isCustomExportOpen}
@@ -1448,11 +1465,14 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
         </div>
       )}
 
+      {/* Side-by-side Single-Screen Workspace: List (7 cols) + Inspector (5 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
       {/* CARD 1 (Teal): جستجو و فهرست کارمندان */}
       <CollapsibleCard
         id="employees-list-card"
         accent="teal"
         stickyBody={true}
+        className="xl:col-span-7"
         title="۱. جستجو و فهرست کارمندان"
         subtitle={`نمایش ${toPersianDigits(filteredEmployees.length)} از ${toPersianDigits(
           employees.length
@@ -1857,6 +1877,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
       <CollapsibleCard
         id="employee-details-card"
         accent="indigo"
+        className="xl:col-span-5 xl:sticky xl:top-20"
         title="۲. مشخصات تکمیلی، قرارداد، حساب بانکی و سوابق کارمند"
         subtitle="ویرایش دپارتمان، نوع قرارداد، محل خدمت، اطلاعات تماس، حساب بانکی، تاهل و مشاهده سوابق تغییرات کارمند"
         defaultOpen={true}
@@ -1895,13 +1916,13 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
         ) : (
           <form
             onSubmit={handleInspectorSave}
-            className="p-5 space-y-5"
+            className="p-3.5 space-y-3"
             noValidate
           >
             {/* Selected Employee Identity Banner */}
-            <div className="p-4 bg-indigo-50/60 border border-indigo-200 rounded-lg flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3 bg-indigo-50/60 border border-indigo-200 rounded-lg flex flex-wrap items-center justify-between gap-2.5">
               <div>
-                <div className="text-base font-bold text-slate-900">
+                <div className="text-sm sm:text-base font-bold text-slate-900">
                   {selectedEmployee.fullName}
                   {selectedEmployee.fatherName ? (
                     <span className="text-xs font-medium text-slate-600 mr-2">
@@ -1909,7 +1930,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                     </span>
                   ) : null}
                 </div>
-                <div className="text-xs text-slate-600 mt-0.5 font-mono-num tabular-nums">
+                <div className="text-[11px] text-slate-600 mt-0.5 font-mono-num tabular-nums">
                   {selectedEmployee.personnelCode.trim()
                     ? `شماره کارمندی ${toPersianDigits(selectedEmployee.personnelCode)}`
                     : 'بدون شماره کارمندی'}
@@ -1937,9 +1958,9 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                   · مرکز: {selectedEmployee.serviceProvince?.trim() || '-'}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span
-                  className={`text-xs font-medium px-2.5 py-1 rounded border whitespace-nowrap ${
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded border whitespace-nowrap ${
                     selectedEmployee.isActive
                       ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
                       : 'text-slate-700 bg-slate-100 border-slate-300'
@@ -1947,7 +1968,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                 >
                   {selectedEmployee.isActive ? 'فعال' : 'غیرفعال (حقوق پنهان)'}
                 </span>
-                <span className="text-xs font-medium text-indigo-800 bg-white border border-indigo-200 px-2.5 py-1 rounded whitespace-nowrap">
+                <span className="text-[11px] font-medium text-indigo-800 bg-white border border-indigo-200 px-2 py-0.5 rounded whitespace-nowrap">
                   {getEmploymentTypeLabel(
                     selectedEmployee.employmentType,
                     selectedEmployee.customContractTitle
@@ -1957,30 +1978,31 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
                   type="button"
                   disabled={!canManageEmployees}
                   onClick={() => openEditModal(selectedEmployee)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 disabled:opacity-40 rounded transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 disabled:opacity-40 rounded transition-colors"
                 >
-                  <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>ویرایش هویتی و کامل</span>
+                  <Edit3 className="w-3 h-3" aria-hidden="true" />
+                  <span>ویرایش کامل</span>
                 </button>
                 {isAdmin && onDeleteEmployee && (
                   <button
                     type="button"
                     onClick={() => setPendingDeleteEmployee(selectedEmployee)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Trash2 className="w-3 h-3" aria-hidden="true" />
                     <span>حذف کارمند</span>
                   </button>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 gap-3 items-start">
               <CollapsibleCard
                   title="الف) مشخصات فردی، محل خدمت (مرکز/استان) و تماس"
+                  accent="teal"
                   defaultOpen={true}
                   resizable={false}
-                  bodyClassName="p-4 space-y-3"
+                  bodyClassName="p-3.5 space-y-3"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <div>
@@ -2691,6 +2713,7 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
           </form>
         )}
       </CollapsibleCard>
+      </div>
 
       {/* CARD 3 (Amber): افزودن کارمند جدید */}
       <CollapsibleCard
@@ -2704,7 +2727,8 @@ export const EmployeesPage: React.FC<EmployeesPageProps> = ({
             <span>ثبت مستقیم</span>
           </span>
         }
-        defaultOpen={true}
+        open={isAddCardOpen}
+        onOpenChange={setIsAddCardOpen}
         resizable={false}
       >
         <form onSubmit={handleAddInlineSubmit} className="p-5 space-y-5" noValidate>

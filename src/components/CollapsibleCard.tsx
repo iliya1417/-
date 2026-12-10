@@ -20,6 +20,8 @@ interface CollapsibleCardProps {
   badge?: React.ReactNode;
   headerActions?: React.ReactNode;
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   resizable?: boolean;
   defaultSize?: CollapsibleCardSize;
   accent?: CollapsibleCardAccent;
@@ -98,6 +100,8 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
   badge,
   headerActions,
   defaultOpen = true,
+  open,
+  onOpenChange,
   resizable = true,
   defaultSize = 'auto',
   accent = 'slate',
@@ -106,7 +110,15 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
   bodyClassName = '',
   children,
 }) => {
-  const [isOpen, setIsOpen] = useState<boolean>(defaultOpen);
+  const [internalOpen, setInternalOpen] = useState<boolean>(defaultOpen);
+  const isOpen = open !== undefined ? open : internalOpen;
+  const toggleOpen = () => {
+    const next = !isOpen;
+    if (open === undefined) {
+      setInternalOpen(next);
+    }
+    onOpenChange?.(next);
+  };
   const [size, setSize] = useState<CollapsibleCardSize>(defaultSize);
 
   return (
@@ -123,7 +135,7 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
         <button
           type="button"
           aria-expanded={isOpen}
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={toggleOpen}
           className="flex items-center gap-2 text-right group min-w-[200px] flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30 rounded"
         >
           <span

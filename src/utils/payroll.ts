@@ -1258,8 +1258,10 @@ export function createEmptyTimesheet(
     employeeId,
     periodKey,
     workingDays: getPeriodDays(month),
+    useManualWorkingDays: false,
     enteredSalary: 0,
     overtimeHours: 0,
+    deficitHours: 0,
     holidayHours: 0,
     dayShiftHours: 0,
     nightShiftHours: 0,
@@ -1550,12 +1552,18 @@ export function calculateEmployeePayslip(
       ? overtimeBaseAmount / settings.standardMonthlyHours
       : 0;
 
-  const hasWorkDaysTracking = isWorkDaysApplicableContract(
-    employee.employmentType
+  const hasManualWorkingDays = Boolean(timesheet.useManualWorkingDays);
+  const manualEffectiveDays = Math.max(
+    0,
+    (Number(timesheet.workingDays) || 0) - Math.max(0, Number(timesheet.absentDays) || 0)
   );
-  const rawCalculatedDays =
-    (isSpecialAllowanceContract || (usesManualDecreeDailyPay && customDailyFee > 0)) &&
-    specialWorkDerivation?.hasValidCalculation
+
+  const hasWorkDaysTracking =
+    hasManualWorkingDays || isWorkDaysApplicableContract(employee.employmentType);
+  const rawCalculatedDays = hasManualWorkingDays
+    ? manualEffectiveDays
+    : (isSpecialAllowanceContract || (usesManualDecreeDailyPay && customDailyFee > 0)) &&
+        specialWorkDerivation?.hasValidCalculation
       ? Math.max(
           0,
           specialWorkDerivation.roundedWorkingDays -
@@ -1627,6 +1635,8 @@ export function calculateEmployeePayslip(
       loanDeduction: 0,
       advancePayment: 0,
       otherDeductions: 0,
+      deficitHours: 0,
+      deficitDeduction: 0,
       totalDeductions: 0,
       manualAdditionalPay: manualAdditionalPayRaw,
       manualOverrideAmount: manualBase,
@@ -1659,10 +1669,13 @@ export function calculateEmployeePayslip(
       ? 0
       : manualAdditionalPayRaw;
 
-  const dayRatio =
-    !isSpecialAllowanceContract &&
-    !(usesManualDecreeDailyPay && customDailyFee > 0) &&
-    salaryMode === 'fixed'
+  const dayRatio = hasManualWorkingDays
+    ? periodDays > 0
+      ? calculationDays / periodDays
+      : 0
+    : !isSpecialAllowanceContract &&
+        !(usesManualDecreeDailyPay && customDailyFee > 0) &&
+        salaryMode === 'fixed'
       ? 1
       : periodDays > 0
         ? calculationDays / periodDays
@@ -1680,44 +1693,53 @@ export function calculateEmployeePayslip(
       ? Math.round(employee.baseMonthlySalary)
       : contractBaseSalary;
 
-  const baseSalaryEarned = usesManualDecreeDailyPay
-    ? Math.round(manualOneDayPay * calculationDays)
-    : isSpecialAllowanceContract
-      ? row5Total > 0
-        ? Math.max(
-            0,
-            Math.round(row5Total - timesheet.absentDays * specialDailyDeductRate)
+  const baseSalaryEarned = hasManualWorkingDays
+    ? usesManualDecreeDailyPay
+      ? Math.round(manualOneDayPay * calculationDays)
+      : customDailyFee > 0
+        ? Math.round(customDailyFee * calculationDays)
+        : Math.round(
+            (isSpecialAllowanceContract ? sentSpecialBase : employee.baseMonthlySalary) *
+              dayRatio
           )
-        : isArticle28 && soroushInfo.usedEnteredSalary
+    : usesManualDecreeDailyPay
+      ? Math.round(manualOneDayPay * calculationDays)
+      : isSpecialAllowanceContract
+        ? row5Total > 0
           ? Math.max(
               0,
-              Math.round(
-                soroushEnteredSalary - timesheet.absentDays * specialDailyDeductRate
-              )
+              Math.round(row5Total - timesheet.absentDays * specialDailyDeductRate)
             )
-          : isSoroush &&
-              salaryMode === 'manual' &&
-              timesheet.enteredSalary &&
-              timesheet.enteredSalary > 0
-            ? Math.round(timesheet.enteredSalary)
-            : salaryMode === 'fixed'
-              ? Math.round(sentSpecialBase)
-              : sentSpecialBase === 0 && customDailyFee > 0
-                ? Math.round(customDailyFee * calculationDays)
-                : Math.round(sentSpecialBase * dayRatio)
-      : salaryMode === 'fixed'
-        ? Math.round(employee.baseMonthlySalary)
-        : usesEnteredSalaryDivision && soroushInfo.usedEnteredSalary
-          ? Math.max(
-              0,
-              Math.round(
-                soroushEnteredSalary -
-                  timesheet.absentDays * (employee.baseMonthlySalary / periodDays)
+          : isArticle28 && soroushInfo.usedEnteredSalary
+            ? Math.max(
+                0,
+                Math.round(
+                  soroushEnteredSalary - timesheet.absentDays * specialDailyDeductRate
+                )
               )
-            )
-          : employee.baseMonthlySalary === 0 && customDailyFee > 0
-            ? Math.round(customDailyFee * calculationDays)
-            : Math.round(employee.baseMonthlySalary * dayRatio);
+            : isSoroush &&
+                salaryMode === 'manual' &&
+                timesheet.enteredSalary &&
+                timesheet.enteredSalary > 0
+              ? Math.round(timesheet.enteredSalary)
+              : salaryMode === 'fixed'
+                ? Math.round(sentSpecialBase)
+                : sentSpecialBase === 0 && customDailyFee > 0
+                  ? Math.round(customDailyFee * calculationDays)
+                  : Math.round(sentSpecialBase * dayRatio)
+        : salaryMode === 'fixed'
+          ? Math.round(employee.baseMonthlySalary)
+          : usesEnteredSalaryDivision && soroushInfo.usedEnteredSalary
+            ? Math.max(
+                0,
+                Math.round(
+                  soroushEnteredSalary -
+                    timesheet.absentDays * (employee.baseMonthlySalary / periodDays)
+                )
+              )
+            : employee.baseMonthlySalary === 0 && customDailyFee > 0
+              ? Math.round(customDailyFee * calculationDays)
+              : Math.round(employee.baseMonthlySalary * dayRatio);
 
   const specialAllowances = settings.specialContractAllowances;
 
@@ -1768,7 +1790,9 @@ export function calculateEmployeePayslip(
 
   const seniorityEarned = isDailyBased
     ? Math.round(dailySeniority * calculationDays)
-    : salaryMode === 'fixed' && !(usesManualDecreeDailyPay && customDailyFee > 0)
+    : !hasManualWorkingDays &&
+        salaryMode === 'fixed' &&
+        !(usesManualDecreeDailyPay && customDailyFee > 0)
       ? seniorityAllowance
       : Math.round(seniorityAllowance * dayRatio);
 
@@ -1888,9 +1912,25 @@ export function calculateEmployeePayslip(
 
   const advancePayment = Math.max(0, Math.round(timesheet.advancePayment));
   const otherDeductions = Math.max(0, Math.round(timesheet.otherDeductions));
+  const deficitHours = Math.max(0, Number(timesheet.deficitHours) || 0);
+  const deficitBasisMonthly =
+    usesManualDecreeDailyPay || customDailyFee > 0 || wageBaseSource === 0
+      ? dailyWage * periodDays + seniorityAllowance
+      : wageBaseWithSeniority;
+  const deficitHourlyRate =
+    settings.standardMonthlyHours > 0 && deficitBasisMonthly > 0
+      ? deficitBasisMonthly / settings.standardMonthlyHours
+      : 0;
+  const deficitDeduction =
+    deficitHours > 0 ? Math.round(deficitHours * deficitHourlyRate) : 0;
 
   const totalDeductions =
-    employeeInsurance + incomeTax + loanDeduction + advancePayment + otherDeductions;
+    employeeInsurance +
+    incomeTax +
+    loanDeduction +
+    advancePayment +
+    otherDeductions +
+    deficitDeduction;
 
   const netPayable = grossSalary - totalDeductions;
   const totalEmployerCost = grossSalary + employerInsurance;
@@ -1928,6 +1968,8 @@ export function calculateEmployeePayslip(
     loanDeduction,
     advancePayment,
     otherDeductions,
+    deficitHours,
+    deficitDeduction,
     totalDeductions,
     manualAdditionalPay,
     manualOverrideAmount,
@@ -2260,17 +2302,7 @@ export const USER_PERMISSION_ITEMS: ReadonlyArray<{
   {
     key: 'enterTimesheets',
     label: 'ثبت کارکرد و متغیرهای ماهانه',
-    description: 'ورود روزهای کارکرد، اضافه‌کاری، نوبت‌کاری، کسورات و ورود اکسل صفحه ۲',
-  },
-  {
-    key: 'enterManualSalary2',
-    label: 'پرداخت حقوق دستی ۲ (صفحه ۵)',
-    description: 'مشاهده و ویرایش جدول نام و حقوق کارمندان و ورود/خروجی اکسل در ردیف ۵',
-  },
-  {
-    key: 'enterSalaryTiers',
-    label: 'ورود و خروجی اکسل ۸ ردیف حقوق (صفحه ۶)',
-    description: 'ویرایش مبالغ ردیف‌های سازمانی، ورود اکسل و ثبت نهایی در ردیف ۶',
+    description: 'ورود روزهای کارکرد، اضافه‌کاری، کسری ساعت، نوبت‌کاری، کسورات و ورود اکسل صفحه ۳',
   },
   {
     key: 'manageLoans',
@@ -3073,6 +3105,10 @@ export function buildPayslipLineItems(
     },
     { label: 'مالیات حقوق ماهانه', value: payslip.incomeTax },
     { label: 'کسر اقساط وام', value: payslip.loanDeduction },
+    {
+      label: `کسری ساعت (${toPersianDigits(payslip.deficitHours)} ساعت)`,
+      value: payslip.deficitDeduction,
+    },
     { label: 'مساعده دریافتی', value: payslip.advancePayment },
     { label: 'سایر کسورات', value: payslip.otherDeductions },
   ].filter((item) => item.value > 0);

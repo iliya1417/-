@@ -133,7 +133,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
         acc.taxTotal += slip.incomeTax;
         acc.loanDeductionTotal += slip.loanDeduction;
         acc.advanceAndOtherDeductionsTotal +=
-          slip.advancePayment + slip.otherDeductions;
+          slip.advancePayment + slip.otherDeductions + slip.deficitDeduction;
         acc.netPayableTotal += slip.netPayable;
         acc.employerInsuranceTotal += slip.employerInsurance;
         return acc;
@@ -696,7 +696,9 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                       const allowancesAndShifts =
                         slip.grossSalary - slip.baseSalaryEarned;
                       const miscDeductions =
-                        slip.advancePayment + slip.otherDeductions;
+                        slip.advancePayment +
+                        slip.otherDeductions +
+                        slip.deficitDeduction;
                       const salaryMode = getEffectiveSalaryMode(slip.employee);
                       const contractLabel = getEmploymentTypeLabel(
                         slip.employee.employmentType,

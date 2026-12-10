@@ -186,11 +186,17 @@ export function migrateParsedAppState(parsed: Partial<AppState>): AppState | nul
     parsed.selectedPeriod.year
   );
 
+  const normalizedRawTimesheets = parsed.timesheets.map((ts) => ({
+    ...ts,
+    deficitHours: Math.max(0, Number(ts.deficitHours) || 0),
+    useManualWorkingDays: Boolean(ts.useManualWorkingDays),
+  }));
+
   const syncedTimesheets = currentLocked
-    ? parsed.timesheets
+    ? normalizedRawTimesheets
     : syncSpecialContractTimesheets(
         syncedEmployees,
-        parsed.timesheets,
+        normalizedRawTimesheets,
         migratedManualPayments,
         effectivePeriodKey
       );

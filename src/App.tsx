@@ -6,7 +6,6 @@ import {
   ClipboardEdit,
   Download,
   FileText,
-  Layers,
   Lock,
   LogOut,
   Menu,
@@ -15,7 +14,6 @@ import {
   Settings2,
   Shield,
   Sun,
-  TableProperties,
   Unlock,
   Upload,
   UserCog,
@@ -39,7 +37,6 @@ import {
   JALALI_MONTHS,
   USER_PERMISSION_ITEMS,
   applyLoanPayment,
-  applyMultiTierManualSalaryUpdates,
   calculatePayrollReport,
   clonePayrollSettings,
   createEmptyTimesheet,
@@ -72,8 +69,6 @@ import {
   LoansSettingsPage,
   type LoansSettingsTab,
 } from './components/LoansSettingsPage';
-import { ManualSalary2Page } from './components/ManualSalary2Page';
-import { SalaryTiersPage } from './components/SalaryTiersPage';
 import { FinalPaymentsPage } from './components/FinalPaymentsPage';
 import { MonthlyPayslipsPage } from './components/MonthlyPayslipsPage';
 import { ReportsPage } from './components/ReportsPage';
@@ -83,17 +78,7 @@ import { AuthPanel } from './components/AuthModal';
 import { PeriodCloseModal } from './components/PeriodCloseModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import {
-  appendManualPaymentsForPeriod,
-  deleteSingleManualPaymentById,
-  updateSingleManualPaymentById,
-  upsertManualPaymentsForPeriod,
-  type ManualSalary2RowUpdate,
-} from './utils/manualSalary2';
-import {
-  syncEmployeesTiersFromManualPayments,
-  syncManualPaymentsFromEmployeesTiers,
-} from './utils/tierExtraction';
+import { syncEmployeesTiersFromManualPayments } from './utils/tierExtraction';
 import { appendEmployeeHistory } from './utils/employeeHistory';
 import {
   deleteAllScannedDocuments,
@@ -185,64 +170,48 @@ const NAV_ITEMS: NavItem[] = [
     icon: Users,
   },
   {
-    id: 'payroll-data',
-    step: '۲',
-    label: 'مقدار اطلاعات',
-    subtitle: 'کارکرد متغیر ماهانه و اضافه‌کاری',
-    tone: 'sky',
-    icon: ClipboardEdit,
-  },
-  {
     id: 'employment-decrees',
-    step: '۳',
+    step: '۲',
     label: 'احکام استخدامی',
-    subtitle: 'حقوق روزانه، پایه سنوات و مبنای کارکرد',
+    subtitle: 'حکم حقوقی، پایه سنوات و مبنای کارکرد',
     tone: 'indigo',
     icon: FileText,
   },
   {
-    id: 'loans-settings',
-    step: '۴',
-    label: 'مدیریت کسورات',
-    subtitle: 'وام، اقساط، بخشنامه، بیمه و مالیات',
-    tone: 'violet',
-    icon: Settings2,
-  },
-  {
-    id: 'manual-salary-2',
-    step: '۵',
-    label: 'پرداخت حقوق دستی ۲',
-    subtitle: 'جدول نام و حقوق کارمندان و اکسل',
-    tone: 'amber',
-    icon: TableProperties,
-  },
-  {
-    id: 'salary-tiers',
-    step: '۶',
-    label: 'پرداخت ۸ ردیف حقوق',
-    subtitle: 'ردیف‌های سازمانی و ورود/خروجی اکسل',
-    tone: 'cyan',
-    icon: Layers,
+    id: 'payroll-data',
+    step: '۳',
+    label: 'مقدار اطلاعات',
+    subtitle: 'کارکرد دستی، اضافه‌کار و کسری ساعت',
+    tone: 'sky',
+    icon: ClipboardEdit,
   },
   {
     id: 'final-payments',
-    step: '۷',
+    step: '۴',
     label: 'پرداخت نهایی کارمندان',
-    subtitle: 'جمع‌بندی خالص قابل پرداخت و بانک',
+    subtitle: 'محاسبه نهایی بر اساس حکم، کارکرد و ساعت',
     tone: 'emerald',
     icon: Wallet,
   },
   {
     id: 'payslips',
-    step: '۸',
+    step: '۵',
     label: 'فیش حقوقی و چاپ',
     subtitle: 'نمایش فیش ماهانه و چاپ تکی/گروهی',
     tone: 'blue',
     icon: Printer,
   },
   {
+    id: 'loans-settings',
+    step: '۶',
+    label: 'مدیریت کسورات',
+    subtitle: 'وام، اقساط، بخشنامه، بیمه و مالیات',
+    tone: 'violet',
+    icon: Settings2,
+  },
+  {
     id: 'reports',
-    step: '۹',
+    step: '۷',
     label: 'گزارش‌دهی و تحلیل',
     subtitle: 'لیست حقوق، تحلیل و گزارش پارامتریک',
     tone: 'teal',
@@ -250,7 +219,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'user-management',
-    step: '۱۰',
+    step: '۸',
     label: 'مدیریت کاربری',
     subtitle: 'تعریف کاربران و مجوزهای دسترسی',
     tone: 'rose',
@@ -258,7 +227,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'help-guide',
-    step: '۱۱',
+    step: '۹',
     label: 'راهنما و به‌روزرسانی',
     subtitle: 'راهنما، اسکن پرونده و بروزرسانی فایل',
     tone: 'indigo',
@@ -334,8 +303,6 @@ export default function App() {
     enterTimesheets: canTimesheet,
     manageLoans: canLoan,
     manageSettings: canSettings,
-    enterManualSalary2: canManual2,
-    enterSalaryTiers: canTiers,
     manageBackup: canBackup,
     viewReports: canReports,
   } = userPermissions;
@@ -521,10 +488,19 @@ export default function App() {
       const nextEmployees = prev.employees.map((emp) => {
         const upd = updateMap.get(emp.id);
         if (!upd) return emp;
+        const prevContractBase =
+          typeof emp.contractBaseSalary === 'number' &&
+          Number.isFinite(emp.contractBaseSalary) &&
+          emp.contractBaseSalary >= 0
+            ? Math.round(emp.contractBaseSalary)
+            : Math.max(0, Math.round(Number(emp.baseMonthlySalary) || 0));
+        const baseChanged = upd.baseMonthlySalary !== prevContractBase;
         const nextEmp: Employee = {
           ...emp,
           contractBaseSalary: upd.baseMonthlySalary,
-          baseMonthlySalary: emp.baseMonthlySalary,
+          baseMonthlySalary: baseChanged
+            ? upd.baseMonthlySalary
+            : emp.baseMonthlySalary,
           seniorityAllowance: upd.seniorityAllowance,
           dailySeniority: upd.dailySeniority,
           dailyFee: upd.dailyFee,
@@ -541,7 +517,7 @@ export default function App() {
           summary:
             nextEmp.decreeRegistered === false
               ? 'تغییر وضعیت حکم استخدامی به عدم ثبت'
-              : 'ثبت و بروزرسانی حکم استخدامی (پایه سنوات یا محاسبه مبنای محاسبه کارکرد)',
+              : 'ثبت و بروزرسانی حکم استخدامی (حکم حقوقی، پایه سنوات یا مبنای کارکرد)',
           actorName: currentUser?.fullName,
         });
       });
@@ -592,116 +568,6 @@ export default function App() {
     });
   };
 
-  const handleBatchUpdateSalaries = (
-    salaryDrafts: Record<string, ReadonlyArray<string | number>>,
-    customTierDrafts?: Record<string, Record<string, string | number>>
-  ) => {
-    if (!canTiers || isCurrentPeriodLocked) return;
-    setAppState((prev) => {
-      const nextList = applyMultiTierManualSalaryUpdates(
-        prev.employees,
-        salaryDrafts,
-        customTierDrafts
-      );
-      const changedIds = Array.from(
-        new Set([
-          ...Object.keys(salaryDrafts),
-          ...Object.keys(customTierDrafts ?? {}),
-        ])
-      );
-      const nextManualPayments = syncManualPaymentsFromEmployeesTiers(
-        prev.manualPayments ?? [],
-        periodKey,
-        nextList,
-        changedIds
-      );
-      const prevMap = new Map(prev.employees.map((e) => [e.id, e]));
-      const historyEmployees = nextList.map((nextEmp) => {
-        const prevEmp = prevMap.get(nextEmp.id) ?? null;
-        return appendEmployeeHistory(prevEmp, nextEmp, {
-          action: 'salary-updated',
-          summary: 'بروزرسانی حقوق در جدول ۸ ردیف سازمانی',
-          actorName: currentUser?.fullName,
-        });
-      });
-      return {
-        ...prev,
-        manualPayments: nextManualPayments,
-        employees: historyEmployees,
-        timesheets: syncSpecialContractTimesheets(
-          historyEmployees,
-          prev.timesheets,
-          nextManualPayments,
-          periodKey
-        ),
-      };
-    });
-  };
-
-  const handleImportEmployees = (updatedEmployees: Employee[]) => {
-    if (!canTiers || isCurrentPeriodLocked) return;
-    setAppState((prev) => {
-      const prevMap = new Map(prev.employees.map((e) => [e.id, e]));
-      if (canEmp) {
-        const nextManualPayments = syncManualPaymentsFromEmployeesTiers(
-          prev.manualPayments ?? [],
-          periodKey,
-          updatedEmployees
-        );
-        const historyEmployees = updatedEmployees.map((nextEmp) =>
-          appendEmployeeHistory(prevMap.get(nextEmp.id) ?? null, nextEmp, {
-            action: 'imported-excel',
-            summary: 'بروزرسانی اطلاعات حقوق از طریق اکسل ردیف‌های سازمانی',
-            actorName: currentUser?.fullName,
-          })
-        );
-        return {
-          ...prev,
-          manualPayments: nextManualPayments,
-          employees: historyEmployees,
-          timesheets: syncSpecialContractTimesheets(
-            historyEmployees,
-            prev.timesheets,
-            nextManualPayments,
-            periodKey
-          ),
-        };
-      }
-      const byId = new Map(updatedEmployees.map((u) => [u.id, u]));
-      const mergedEmployees = prev.employees.map((existing) => {
-        const next = byId.get(existing.id);
-        if (!next) return existing;
-        const merged: Employee = {
-          ...existing,
-          baseMonthlySalary: next.baseMonthlySalary,
-          manualSalaries: next.manualSalaries,
-          customTierAmounts: next.customTierAmounts,
-        };
-        return appendEmployeeHistory(existing, merged, {
-          action: 'imported-excel',
-          summary: 'بروزرسانی مبالغ حقوق از فایل اکسل',
-          actorName: currentUser?.fullName,
-        });
-      });
-      const nextManualPayments = syncManualPaymentsFromEmployeesTiers(
-        prev.manualPayments ?? [],
-        periodKey,
-        mergedEmployees
-      );
-      return {
-        ...prev,
-        manualPayments: nextManualPayments,
-        employees: mergedEmployees,
-        timesheets: syncSpecialContractTimesheets(
-          mergedEmployees,
-          prev.timesheets,
-          nextManualPayments,
-          periodKey
-        ),
-      };
-    });
-  };
-
   const handleImportEmployeesBatch = (nextEmployees: Employee[]) => {
     if (!canEmp || isCurrentPeriodLocked) return;
     setAppState((prev) => {
@@ -723,182 +589,6 @@ export default function App() {
           historyEmployees,
           prev.timesheets,
           prev.manualPayments ?? [],
-          periodKey
-        ),
-      };
-    });
-  };
-
-  const handleUpsertManualSalary2 = (updates: ManualSalary2RowUpdate[]) => {
-    if (!canManual2 || isCurrentPeriodLocked || updates.length === 0) return;
-    setAppState((prev) => {
-      const nextManualPayments = upsertManualPaymentsForPeriod(
-        prev.manualPayments ?? [],
-        periodKey,
-        updates
-      );
-      const clearedIds = updates
-        .filter((u) => u.amount <= 0)
-        .map((u) => u.employeeId);
-      const syncedEmployees = syncEmployeesTiersFromManualPayments(
-        prev.employees,
-        nextManualPayments,
-        periodKey,
-        clearedIds
-      );
-      const prevMap = new Map(prev.employees.map((e) => [e.id, e]));
-      const updateMap = new Map(updates.map((u) => [u.employeeId, u]));
-      const historyEmployees = syncedEmployees.map((nextEmp) => {
-        const upd = updateMap.get(nextEmp.id);
-        const unitNote = upd?.unitType?.trim()
-          ? ` — محل خدمت: ${upd.unitType.trim()}`
-          : '';
-        return appendEmployeeHistory(prevMap.get(nextEmp.id) ?? null, nextEmp, {
-          action: 'salary-updated',
-          summary: `ثبت/تغییر پرداخت حقوق دستی دوره ${toPersianDigits(periodKey)}${unitNote}`,
-          actorName: currentUser?.fullName,
-        });
-      });
-      return {
-        ...prev,
-        manualPayments: nextManualPayments,
-        employees: historyEmployees,
-        timesheets: syncSpecialContractTimesheets(
-          historyEmployees,
-          prev.timesheets,
-          nextManualPayments,
-          periodKey
-        ),
-      };
-    });
-  };
-
-  const handleAddManualSalary2Payments = (updates: ManualSalary2RowUpdate[]) => {
-    if (!canManual2 || isCurrentPeriodLocked || updates.length === 0) return;
-    setAppState((prev) => {
-      const nextManualPayments = appendManualPaymentsForPeriod(
-        prev.manualPayments ?? [],
-        periodKey,
-        updates
-      );
-      const syncedEmployees = syncEmployeesTiersFromManualPayments(
-        prev.employees,
-        nextManualPayments,
-        periodKey
-      );
-      const prevMap = new Map(prev.employees.map((e) => [e.id, e]));
-      const updateMap = new Map(updates.map((u) => [u.employeeId, u]));
-      const historyEmployees = syncedEmployees.map((nextEmp) => {
-        const upd = updateMap.get(nextEmp.id);
-        if (!upd) return nextEmp;
-        const unitNote = upd.unitType?.trim()
-          ? ` — محل خدمت: ${upd.unitType.trim()}`
-          : '';
-        return appendEmployeeHistory(prevMap.get(nextEmp.id) ?? null, nextEmp, {
-          action: 'salary-updated',
-          summary: `افزودن ردیف پرداخت حقوق دستی دوره ${toPersianDigits(periodKey)}${unitNote}`,
-          actorName: currentUser?.fullName,
-        });
-      });
-      return {
-        ...prev,
-        manualPayments: nextManualPayments,
-        employees: historyEmployees,
-        timesheets: syncSpecialContractTimesheets(
-          historyEmployees,
-          prev.timesheets,
-          nextManualPayments,
-          periodKey
-        ),
-      };
-    });
-  };
-
-  const handleUpdateManualSalary2PaymentById = (
-    paymentId: string,
-    patch: {
-      amount: number;
-      mode: 'additional' | 'override';
-      unitType?: string;
-      description: string;
-    }
-  ) => {
-    if (!canManual2 || isCurrentPeriodLocked) return;
-    setAppState((prev) => {
-      const target = (prev.manualPayments ?? []).find((p) => p.id === paymentId);
-      const nextManualPayments = updateSingleManualPaymentById(
-        prev.manualPayments ?? [],
-        paymentId,
-        patch
-      );
-      const clearedIds =
-        target && patch.amount <= 0 ? [target.employeeId] : [];
-      const syncedEmployees = syncEmployeesTiersFromManualPayments(
-        prev.employees,
-        nextManualPayments,
-        periodKey,
-        clearedIds
-      );
-      const prevMap = new Map(prev.employees.map((e) => [e.id, e]));
-      const historyEmployees = syncedEmployees.map((nextEmp) => {
-        if (!target || nextEmp.id !== target.employeeId) return nextEmp;
-        const unitNote = patch.unitType?.trim()
-          ? ` — محل خدمت: ${patch.unitType.trim()}`
-          : '';
-        return appendEmployeeHistory(prevMap.get(nextEmp.id) ?? null, nextEmp, {
-          action: 'salary-updated',
-          summary: `ویرایش ردیف پرداخت حقوق دستی دوره ${toPersianDigits(periodKey)}${unitNote}`,
-          actorName: currentUser?.fullName,
-        });
-      });
-      return {
-        ...prev,
-        manualPayments: nextManualPayments,
-        employees: historyEmployees,
-        timesheets: syncSpecialContractTimesheets(
-          historyEmployees,
-          prev.timesheets,
-          nextManualPayments,
-          periodKey
-        ),
-      };
-    });
-  };
-
-  const handleDeleteManualSalary2PaymentById = (paymentId: string) => {
-    if (!canManual2 || isCurrentPeriodLocked) return;
-    setAppState((prev) => {
-      const target = (prev.manualPayments ?? []).find((p) => p.id === paymentId);
-      const nextManualPayments = deleteSingleManualPaymentById(
-        prev.manualPayments ?? [],
-        paymentId
-      );
-      const syncedEmployees = syncEmployeesTiersFromManualPayments(
-        prev.employees,
-        nextManualPayments,
-        periodKey,
-        target ? [target.employeeId] : []
-      );
-      const prevMap = new Map(prev.employees.map((e) => [e.id, e]));
-      const historyEmployees = syncedEmployees.map((nextEmp) => {
-        if (!target || nextEmp.id !== target.employeeId) return nextEmp;
-        const unitNote = target.unitType?.trim()
-          ? ` (${target.unitType.trim()})`
-          : '';
-        return appendEmployeeHistory(prevMap.get(nextEmp.id) ?? null, nextEmp, {
-          action: 'salary-updated',
-          summary: `حذف ردیف پرداخت حقوق دستی دوره ${toPersianDigits(periodKey)}${unitNote}`,
-          actorName: currentUser?.fullName,
-        });
-      });
-      return {
-        ...prev,
-        manualPayments: nextManualPayments,
-        employees: historyEmployees,
-        timesheets: syncSpecialContractTimesheets(
-          historyEmployees,
-          prev.timesheets,
-          nextManualPayments,
           periodKey
         ),
       };
@@ -1080,12 +770,14 @@ export default function App() {
           nextTimesheets[idx] = {
             ...nextTimesheets[idx],
             workingDays: resolvedDays,
+            useManualWorkingDays: false,
             absentDays: 0,
           };
         } else {
           nextTimesheets.push({
             ...createEmptyTimesheet(emp.id, periodKey),
             workingDays: resolvedDays,
+            useManualWorkingDays: false,
           });
         }
       }
@@ -1771,7 +1463,7 @@ export default function App() {
                 <span
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-2xs ${activeTone.badge}`}
                 >
-                  <ActiveIcon className="w-4 h-4" aria-hidden="true" />
+                  <ActiveIcon className="w-4 h-4" aria-hidden={true} />
                 </span>
               );
             })()}
@@ -2107,36 +1799,6 @@ export default function App() {
               onUpdateEmployee={handleUpdateEmployee}
               onNavigateToFinalPayments={() => selectPage('final-payments')}
               onImportState={handleImportState}
-            />
-          )}
-
-          {activePage === 'manual-salary-2' && (
-            <ManualSalary2Page
-              employees={displayEmployees}
-              manualPayments={appState.manualPayments ?? []}
-              timesheets={appState.timesheets}
-              currency={displaySettings.currency}
-              periodKey={periodKey}
-              canEnterManualSalary2={canManual2 && !isCurrentPeriodLocked}
-              onUpsertManualPayments={handleUpsertManualSalary2}
-              onAddManualPayments={handleAddManualSalary2Payments}
-              onApplyContractUpdates={handleApplyContractUpdates}
-              onUpdateManualPaymentById={handleUpdateManualSalary2PaymentById}
-              onDeleteManualPaymentById={handleDeleteManualSalary2PaymentById}
-            />
-          )}
-
-          {activePage === 'salary-tiers' && (
-            <SalaryTiersPage
-              employees={displayEmployees}
-              manualPayments={appState.manualPayments ?? []}
-              periodKey={periodKey}
-              currency={displaySettings.currency}
-              canEnterSalaryTiers={canTiers && !isCurrentPeriodLocked}
-              canManageEmployees={canEmp && !isCurrentPeriodLocked}
-              onUpdateEmployee={handleUpdateEmployee}
-              onBatchUpdateSalaries={handleBatchUpdateSalaries}
-              onImportEmployees={handleImportEmployees}
             />
           )}
 

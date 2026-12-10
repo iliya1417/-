@@ -15,7 +15,6 @@ import {
   FileSpreadsheet,
   FileText,
   FolderOpen,
-  Layers,
   Lock,
   Plus,
   Printer,
@@ -23,7 +22,6 @@ import {
   Search,
   Settings2,
   Shield,
-  TableProperties,
   Trash2,
   Upload,
   Users,
@@ -139,102 +137,57 @@ const GUIDE_SECTIONS: GuideStepItem[] = [
   },
   {
     step: '۲',
-    pageId: 'payroll-data',
-    title: 'مقدار اطلاعات (کارکرد متغیر و اضافه‌کاری ماهانه)',
+    pageId: 'employment-decrees',
+    title: 'احکام استخدامی (حکم حقوقی و سنوات خدمت)',
     summary:
-      'ثبت کارکرد ماهانه، ساعات اضافه‌کاری، تعطیل‌کاری، شب‌کاری، غیبت، ماموریت، پاداش، مساعده و سایر کسورات هر دوره.',
-    icon: ClipboardEdit,
+      'تنظیم مستقیم حکم حقوقی ماهانه، حقوق روزانه، سنوات خدمت (روزانه و ماهانه)، حق‌الزحمه روزانه و نحوه محاسبه کارکرد ویژه قراردادهای رسمی، ماده ۲۸ و شرکتی سروش.',
+    icon: FileText,
     howToInput: [
-      'ابتدا ماه و سال دوره را از نوار بالای صفحه انتخاب کنید؛ سپس اعداد کارکرد یا ساعات اضافه هر کارمند را مستقیم در جدول ثبت کنید یا از ورود اکسل استفاده نمایید.',
-      'برای تکمیل سریع، دکمه «پر کردن استاندارد ماه» کارکرد پیش‌فرض دوره را برای همه افراد فعال اعمال می‌کند.',
+      'برای هر کارمند مبلغ حکم حقوقی ماهانه، سنوات خدمت روزانه و مبنای روزانه را در جدول ردیف ۲ ثبت یا بروزرسانی کنید یا از ورودی اکسل احکام استفاده نمایید.',
+      'در قراردادهای ماده ۲۸ و سروش، کارکرد روزانه از نسبت حقوق پرداختی به نرخ روزانه حکم نیز به‌صورت خودکار قابل استخراج است.',
     ],
     howToExport: [
-      'فایل اکسل کارکرد دوره قابل خروجی و بارگذاری مجدد است تا تغییرات انبوه به‌راحتی در اکسل انجام شود.',
+      'تمام تغییرات حکم حقوقی و سنوات بلافاصله در صفحه ۳ (مقدار اطلاعات)، محاسبه اضافه‌کار، کسری ساعت و صفحه ۴ (پرداخت نهایی) لحاظ می‌شود.',
     ],
   },
   {
     step: '۳',
-    pageId: 'employment-decrees',
-    title: 'احکام استخدامی و مبنای روزانه',
+    pageId: 'payroll-data',
+    title: 'مقدار اطلاعات (کارکرد دستی، اضافه‌کار و کسری ساعت)',
     summary:
-      'تنظیم حقوق پایه حکم، پایه سنوات ماهانه/روزانه، حق‌الزحمه روزانه و نحوه محاسبه کارکرد ویژه قراردادهای ماده ۲۸ و شرکتی سروش.',
-    icon: FileText,
+      'ورود دستی کارکرد ماهانه، ساعات اضافه‌کاری، کسری ساعت، تعطیل‌کاری، شب‌کاری، غیبت، ماموریت، پاداش، مساعده و سایر کسورات هر دوره.',
+    icon: ClipboardEdit,
     howToInput: [
-      'برای هر کارمند مبالغ حکم را ثبت یا بروزرسانی کنید و تیک «ثبت در حکم» را مدیریت نمایید یا از ورودی اکسل احکام استفاده کنید.',
-      'در قراردادهای ماده ۲۸ و سروش، کارکرد روزانه از نسبت حقوق پرداختی به نرخ روزانه حکم نیز به‌صورت خودکار استخراج می‌شود.',
+      'ابتدا ماه و سال دوره را از نوار بالای صفحه انتخاب کنید؛ سپس تعداد روز کارکرد دستی، ساعات اضافه‌کار و کسری ساعت هر کارمند را مستقیم در جدول وارد کنید یا از ورود اکسل استفاده نمایید.',
+      'برای تکمیل سریع، دکمه «پر کردن استاندارد ماه» کارکرد پیش‌فرض دوره را برای همه افراد فعال اعمال می‌کند.',
     ],
     howToExport: [
-      'تمام تغییرات حکم بلافاصله در محاسبه حقوق پایه و نرخ اضافه‌کاری فیش همان دوره و دوره‌های باز لحاظ می‌شود.',
+      'فایل اکسل مقدار اطلاعات دوره قابل خروجی و بارگذاری مجدد است تا تغییرات انبوه به‌راحتی در اکسل انجام شود.',
     ],
   },
   {
     step: '۴',
-    pageId: 'loans-settings',
-    title: 'مدیریت کسورات، وام‌ها و تنظیمات حقوق و بیمه',
-    summary:
-      'ثبت وام و اقساط ماهانه پرسنل (با نمایش سه‌رقم سه‌رقم)، تنظیم نرخ بیمه تامین اجتماعی، ضرایب اضافه‌کاری قانون کار، پلکان مالیاتی و شمول اضافه‌کاری هر کارمند.',
-    icon: Settings2,
-    howToInput: [
-      'در بخش «مدیریت وام کارمندان» با زدن «ثبت وام جدید»، مبلغ کل، قسط ماهانه و مانده به‌صورت خودکار سه‌رقم سه‌رقم (مانند 25,000,000) جدا می‌شود.',
-      'در تب «تنظیمات حقوق، بیمه و مالیات» می‌توانید اعداد پایه سالانه، اقلام مشمول بیمه و نحوه محاسبه اضافه‌کاری قانون کار را ویرایش و برای سال مورد نظر ثبت کنید.',
-    ],
-    howToExport: [
-      'اقساط وام‌های فعال در هر دوره به‌طور خودکار در ستون قسط وام فیش حقوقی اعمال می‌شوند.',
-    ],
-  },
-  {
-    step: '۵',
-    pageId: 'manual-salary-2',
-    title: 'پرداخت حقوق دستی ۲ (ورود ۵ ستونه و گزارش‌ساز دلخواه)',
-    summary:
-      'ثبت مبالغ حقوق دستی یا جایگزین فیش ماه، تفکیک معاونت‌ها/محل خدمت، مشاهده لیست حق شیفت و طراحی هر نوع خروجی اکسل مطابق سلیقه خودتان.',
-    icon: TableProperties,
-    howToInput: [
-      'مدل پیش‌فرض ورود از اکسل به ترتیب ۵ ستون «ردیف | نام | نام خانوادگی | مبلغ | محل خدمت» است (فایل‌های ۴ ستونه قدیمی و ۱۴ ستونه جامع نیز همچنان پشتیبانی می‌شوند).',
-      'دکمه «خروجی مدل ورودی پیش‌فرض (.xlsx)» دقیقاً همین ساختار ۵ ستونه را برای پر کردن در اکسل به شما می‌دهد.',
-    ],
-    howToExport: [
-      'دکمه «گزارش‌ساز اکسل دلخواه» را بزنید تا هر ترکیبی از ستون‌ها (کد پرسنلی، نام، قرارداد، مبلغ، محل خدمت، شماره حساب، زیان‌آور، ایاب و ذهاب، کسورات و...) را با ترتیب دلخواه انتخاب و خروجی بگیرید.',
-      'همچنین دکمه‌های آماده «خروجی جامع ۱۴ ستونه»، «خروجی اکسل جدولی» و «خروجی حق شیفت» در دسترس است.',
-    ],
-  },
-  {
-    step: '۶',
-    pageId: 'salary-tiers',
-    title: 'پرداخت و مقدار حقوق (۸ ردیف سازمانی)',
-    summary:
-      'توزیع حقوق کارمندان میان ۸ ردیف سازمانی (تولید صدا، تامین پخش صدا، تعمیر و پخش سیما، تولید سیما جیم، متمرکز و پاداش، تولید سیمادار، خبر، فضای مجازی) و ردیف‌های سفارشی.',
-    icon: Layers,
-    howToInput: [
-      'مبالغ هر واحد را مستقیم در جدول ویرایش کنید یا با خروجی اکسل ۸ ردیفه در اکسل تکمیل کرده و دوباره بارگذاری نمایید.',
-    ],
-    howToExport: [
-      'خروجی اکسل ۸ ردیفه به‌صورت خودکار با ورود مجدد همین صفحه و پرداخت حقوق دستی همگام‌سازی می‌شود.',
-    ],
-  },
-  {
-    step: '۷',
     pageId: 'final-payments',
-    title: 'پرداخت نهایی هر کارمند و حواله بانکی',
+    title: 'پرداخت نهایی کارمندان و حواله بانکی',
     summary:
-      'مشاهده تجمیع نهایی ناخالص، کسورات و خالص قابل پرداخت هر کارمند با تفکیک شماره حساب و نام بانک.',
+      'محاسبه و تجمیع نهایی ناخالص، کسورات (بیمه، مالیات، قسط وام و کسری ساعت) و خالص قابل پرداخت هر کارمند بر اساس احکام وارده و کارکرد دوره با تفکیک شماره حساب و نام بانک.',
     icon: Wallet,
     howToInput: [
-      'اطلاعات این صفحه به‌صورت خودکار از احکام، کارکرد ماهانه، وام‌ها و پرداخت‌های دستی جمع‌بندی می‌شود.',
+      'اطلاعات این صفحه به‌صورت خودکار از احکام استخدامی (ردیف ۲)، مقدار کارکرد، اضافه‌کار و کسری ساعت (ردیف ۳)، وام‌ها و پرداخت‌های دستی جمع‌بندی می‌شود.',
     ],
     howToExport: [
       'با «خروجی اکسل پرداخت نهایی» لیست کامل واریزی بانکی همراه با جمع کل دریافت کنید.',
     ],
   },
   {
-    step: '۸',
+    step: '۵',
     pageId: 'payslips',
     title: 'فیش حقوقی ماهانه، چاپ و ورود/خروجی اکسل',
     summary:
-      'مشاهده فیش ۱۲ ماهه هر کارمند یا فیش‌های یک ماه همه پرسنل، چاپ مستقیم تکی/گروهی (یا باز کردن در تب مستقل)، خروجی اکسل تکی/گروهی و ورود مجدد از اکسل.',
+      'جستجوی سریع فیش ۱۲ ماهه هر کارمند یا فیش‌های یک ماه همه پرسنل، چاپ مستقیم تکی/گروهی (یا باز کردن در تب مستقل)، خروجی اکسل و ورود مجدد از اکسل.',
     icon: Printer,
     howToInput: [
-      'در بالای صفحه دکمه «ورود از اکسل (.xlsx)» را بزنید؛ سیستم هم فایل فیش تکی رسمی و هم فایل جدول گروهی فیش‌ها (حتی چندماهه با ستون دوره) را خوانده و کارکرد، اضافه‌کاری، مزایا و کسورات را اعمال می‌کند.',
+      'در بالای صفحه دکمه «ورود از اکسل (.xlsx)» را بزنید؛ سیستم هم فایل فیش تکی رسمی و هم فایل جدول گروهی فیش‌ها (حتی چندماهه با ستون دوره) را خوانده و کارکرد، اضافه‌کاری، کسری ساعت، مزایا و کسورات را اعمال می‌کند.',
     ],
     howToExport: [
       'دکمه «خروجی اکسل فیش‌ها (.xlsx)» فیش‌های نمای فعلی را یکجا به اکسل می‌برد و دکمه «اکسل» کنار هر فیش، فیش رسمی چهارستونه همان کارمند را دانلود می‌کند.',
@@ -242,7 +195,22 @@ const GUIDE_SECTIONS: GuideStepItem[] = [
     ],
   },
   {
-    step: '۹',
+    step: '۶',
+    pageId: 'loans-settings',
+    title: 'مدیریت کسورات، وام‌ها و تنظیمات حقوق و بیمه',
+    summary:
+      'ثبت وام و اقساط ماهانه پرسنل (با نمایش سه‌رقم سه‌رقم)، بارگذاری بخشنامه سالانه، تنظیم نرخ بیمه تامین اجتماعی، ضرایب اضافه‌کاری قانون کار و پلکان مالیاتی.',
+    icon: Settings2,
+    howToInput: [
+      'در بخش «مدیریت وام کارمندان» با زدن «ثبت وام جدید»، مبلغ کل، قسط ماهانه و مانده به‌صورت خودکار سه‌رقم سه‌رقم (مانند 25,000,000) جدا می‌شود.',
+      'در تب «تنظیمات حقوق، بیمه و مالیات» می‌توانید اعداد پایه و حق مسکن/بن بر اساس بخشنامه هر سال را ویرایش، بارگذاری و برای همان سال ثبت کنید.',
+    ],
+    howToExport: [
+      'اقساط وام‌های فعال و نرخ‌های بخشنامه سال انتخابی به‌طور خودکار در محاسبات پرداخت نهایی و فیش حقوقی اعمال می‌شوند.',
+    ],
+  },
+  {
+    step: '۷',
     pageId: 'reports',
     title: 'گزارش‌دهی جامع، گزارش‌ساز پارامتریک و بکاپ',
     summary:
@@ -256,7 +224,7 @@ const GUIDE_SECTIONS: GuideStepItem[] = [
     ],
   },
   {
-    step: '۱۰',
+    step: '۸',
     pageId: 'user-management',
     title: 'مدیریت کاربری، دسترسی و بستن دوره مالی',
     summary:
@@ -297,6 +265,9 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
   onDeleteCustomGuideNote,
   onNavigate,
 }) => {
+  const [activeTab, setActiveTab] = useState<
+    'update' | 'monthly-scans' | 'employee-scans' | 'notes' | 'steps'
+  >('update');
   // ── 0. System Update Package / Version / Overtime & Tax Uploader State ──
   const [updateTargetYear, setUpdateTargetYear] = useState<number>(
     selectedPeriod.year
@@ -827,51 +798,116 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Intro Hero Card */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md text-xs font-semibold">
-            <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>راهنمای جامع، یادداشت‌های سامانه و بایگانی مدارک پرسنل</span>
+    <div className="space-y-4">
+      {/* Compact Hero + Colorful Tabs Bar */}
+      <div className="bg-gradient-to-l from-teal-50/55 via-white to-indigo-50/35 border border-slate-200 rounded-xl p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-teal-900 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-md text-[11px] font-semibold">
+              <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>راهنما، به‌روزرسانی فایل و بایگانی اسکن‌ها</span>
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              به‌روزرسانی سامانه، بایگانی اسکن حقوق و مدارک پرسنل و راهنمای بخش‌ها
+            </h2>
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900">
-            نحوه کار با سامانه، ثبت اطلاعات سفارشی و آرشیو اسکن مدارک کارمندان
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-6 max-w-3xl">
-            علاوه بر راهنمای گام‌به‌گام بخش‌های سامانه، می‌توانید مطالب و دستورالعمل‌های دلخواه خود را اضافه و ذخیره کنید و فایل‌های اسکن‌شده هر کارمند (تصویر یا PDF) را به‌تفکیک در پرونده او بایگانی نمایید.
-          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0 text-[11px]">
+            <div className="bg-white/90 border border-indigo-200 rounded-lg px-3 py-1.5">
+              <div className="text-indigo-700 font-medium">مطالب سفارشی</div>
+              <div className="font-bold text-slate-900 font-mono-num tabular-nums">
+                {toPersianDigits(customGuideNotes.length)} مورد
+              </div>
+            </div>
+            <div className="bg-white/90 border border-emerald-200 rounded-lg px-3 py-1.5">
+              <div className="text-emerald-700 font-medium">مدارک پرسنل</div>
+              <div className="font-bold text-slate-900 font-mono-num tabular-nums">
+                {toPersianDigits(scannedDocs.length)} فایل
+              </div>
+            </div>
+            <div className="bg-white/90 border border-amber-200 rounded-lg px-3 py-1.5">
+              <div className="text-amber-700 font-medium">اسکن حقوق ماهانه</div>
+              <div className="font-bold text-slate-900 font-mono-num tabular-nums">
+                {toPersianDigits(monthlyScans.length)} فایل
+              </div>
+            </div>
+            <div className="bg-white/90 border border-sky-200 rounded-lg px-3 py-1.5">
+              <div className="text-sky-700 font-medium">بخش‌های سامانه</div>
+              <div className="font-bold text-sky-950">
+                {toPersianDigits(GUIDE_SECTIONS.length)} گام کامل
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0 text-xs">
-          <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
-            <div className="text-slate-500">مطالب ذخیره‌شده</div>
-            <div className="font-bold text-slate-900 mt-0.5 font-mono-num tabular-nums">
-              {toPersianDigits(customGuideNotes.length)} مورد
-            </div>
-          </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
-            <div className="text-slate-500">مدارک پرسنل</div>
-            <div className="font-bold text-slate-900 mt-0.5 font-mono-num tabular-nums">
-              {toPersianDigits(scannedDocs.length)} فایل
-            </div>
-          </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
-            <div className="text-slate-500">اسکن حقوق ماهانه</div>
-            <div className="font-bold text-slate-900 mt-0.5 font-mono-num tabular-nums">
-              {toPersianDigits(monthlyScans.length)} فایل
-            </div>
-          </div>
-          <div className="bg-teal-50 border border-teal-200 rounded-lg px-3 py-2.5">
-            <div className="text-teal-700">بخش‌های سامانه</div>
-            <div className="font-bold text-teal-950 mt-0.5">
-              {toPersianDigits(GUIDE_SECTIONS.length)} گام کامل
-            </div>
-          </div>
+        {/* Colorful Single-Screen Navigation Tabs */}
+        <div
+          role="tablist"
+          aria-label="بخش‌های راهنما و بایگانی"
+          className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/80"
+        >
+          {(
+            [
+              {
+                id: 'update' as const,
+                label: 'به‌روزرسانی فایل',
+                icon: RefreshCw,
+                activeCls: 'bg-teal-700 text-white border-teal-700 shadow-2xs',
+                idleCls: 'bg-white text-teal-900 border-teal-200 hover:bg-teal-50',
+              },
+              {
+                id: 'monthly-scans' as const,
+                label: `اسکن حقوق ماهانه (${toPersianDigits(monthlyScans.length)})`,
+                icon: Calendar,
+                activeCls: 'bg-amber-700 text-white border-amber-700 shadow-2xs',
+                idleCls: 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50',
+              },
+              {
+                id: 'employee-scans' as const,
+                label: `اسکن مدارک پرسنل (${toPersianDigits(scannedDocs.length)})`,
+                icon: FolderOpen,
+                activeCls: 'bg-emerald-700 text-white border-emerald-700 shadow-2xs',
+                idleCls: 'bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50',
+              },
+              {
+                id: 'notes' as const,
+                label: `مطالب سفارشی (${toPersianDigits(customGuideNotes.length)})`,
+                icon: FileText,
+                activeCls: 'bg-indigo-700 text-white border-indigo-700 shadow-2xs',
+                idleCls: 'bg-white text-indigo-900 border-indigo-200 hover:bg-indigo-50',
+              },
+              {
+                id: 'steps' as const,
+                label: `راهنمای گام‌به‌گام (${toPersianDigits(GUIDE_SECTIONS.length)})`,
+                icon: BookOpen,
+                activeCls: 'bg-sky-700 text-white border-sky-700 shadow-2xs',
+                idleCls: 'bg-white text-sky-900 border-sky-200 hover:bg-sky-50',
+              },
+            ]
+          ).map((tab) => {
+            const TabIcon = tab.icon;
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                  selected ? tab.activeCls : tab.idleCls
+                }`}
+              >
+                <TabIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* SECTION 0: System Update Uploader (New Version, Payroll Rates, Overtime & Tax) */}
+      {activeTab === 'update' && (
       <CollapsibleCard
         id="guide-update-import-card"
         title="به‌روزرسانی خودکار سامانه با بارگذاری فایل جدید (نسخه جدید، حقوق و مزایا، اضافه‌کار و مالیات)"
@@ -1072,8 +1108,10 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
           </div>
         </div>
       </CollapsibleCard>
+      )}
 
       {/* SECTION A: Custom Editable Notes & Saved Information */}
+      {activeTab === 'notes' && (
       <CollapsibleCard
         id="custom-guide-notes-card"
         title="بخش اول: مطالب، دستورالعمل‌ها و اطلاعات سفارشی سامانه (قابل افزودن و ذخیره)"
@@ -1296,8 +1334,10 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
           )}
         </div>
       </CollapsibleCard>
+      )}
 
       {/* SECTION B: Per-Employee Scanned Documents Archive */}
+      {activeTab === 'employee-scans' && (
       <CollapsibleCard
         id="scanned-documents-archive-card"
         title="بخش دوم: بایگانی فایل‌ها و مدارک اسکن‌شده بر اساس هر کارمند"
@@ -1508,7 +1548,7 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
                   className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-2xs flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-36 bg-slate-100 border-b border-slate-200 flex items-center justify-center overflow-hidden relative">
+                    <div className="h-24 bg-slate-100 border-b border-slate-200 flex items-center justify-center overflow-hidden relative">
                       {isImage ? (
                         <img
                           src={doc.dataUrl}
@@ -1598,8 +1638,10 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
           </div>
         )}
       </CollapsibleCard>
+      )}
 
       {/* SECTION C: Monthly Payroll Scanned Files Archive */}
+      {activeTab === 'monthly-scans' && (
       <CollapsibleCard
         id="monthly-payroll-scans-card"
         title="بخش سوم: اسکن و بایگانی فایل‌های حقوق ماهانه (به تفکیک سال و ماه)"
@@ -1838,7 +1880,7 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
                   className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-2xs flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-36 bg-slate-100 border-b border-slate-200 flex items-center justify-center overflow-hidden relative">
+                    <div className="h-24 bg-slate-100 border-b border-slate-200 flex items-center justify-center overflow-hidden relative">
                       {isImage ? (
                         <img
                           src={scan.dataUrl}
@@ -1930,46 +1972,49 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
           </div>
         )}
       </CollapsibleCard>
+      )}
 
+      {activeTab === 'steps' && (
+      <div className="space-y-4">
       {/* Quick Workflow Summary */}
       <CollapsibleCard
         title="مسیر سریع اجرای حقوق ماهانه (خلاصه ۴ مرحله)"
-        subtitle="پیشنهاد مسیر استاندارد از ابتدای ماه تا صدور فیش و قفل دوره"
-        accent="teal"
-        defaultOpen={false}
+        subtitle="پیشنهاد مسیر استاندارد از مشخصات کارمندان و احکام تا پرداخت نهایی و صدور فیش"
+        accent="sky"
+        defaultOpen={true}
         resizable={false}
-        bodyClassName="p-4 sm:p-5"
+        bodyClassName="p-3.5"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5">
-            <div className="font-bold text-teal-800">۱. تکمیل پرونده پرسنل</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5 text-xs">
+          <div className="bg-teal-50/60 border border-teal-200 rounded-lg p-3 space-y-1">
+            <div className="font-bold text-teal-900">۱. مشخصات کارمندان</div>
             <p className="text-slate-600 leading-5">
-              اطلاعات کارمندان، شماره بیمه و نوع قرارداد را ثبت یا از اکسل وارد کنید (تکراری‌ها خودکار بروزرسانی می‌شوند).
+              اطلاعات کارمندان، شماره بیمه و نوع قرارداد را ثبت یا از اکسل وارد کنید.
             </p>
           </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5">
-            <div className="font-bold text-teal-800">۲. کارکرد، احکام و وام</div>
+          <div className="bg-indigo-50/60 border border-indigo-200 rounded-lg p-3 space-y-1">
+            <div className="font-bold text-indigo-900">۲. احکام استخدامی</div>
             <p className="text-slate-600 leading-5">
-              کارکرد ماهانه، احکام روزانه/سنوات، وام‌ها و تنظیمات بیمه و مالیات سال را بررسی و ذخیره کنید.
+              حکم حقوقی ماهانه، نرخ روزانه و سنوات خدمت هر کارمند را ثبت و بررسی کنید.
             </p>
           </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5">
-            <div className="font-bold text-teal-800">۳. مبالغ دستی و پرداخت نهایی</div>
+          <div className="bg-sky-50/60 border border-sky-200 rounded-lg p-3 space-y-1">
+            <div className="font-bold text-sky-900">۳. مقدار اطلاعات و کارکرد</div>
             <p className="text-slate-600 leading-5">
-              در «پرداخت حقوق دستی ۲» فایل ۵ ستونه (ردیف، نام، نام خانوادگی، مبلغ، محل خدمت) را وارد و با گزارش‌ساز دلخواه خروجی بگیرید.
+              کارکرد دستی، ساعات اضافه‌کار و کسری ساعت هر دوره را مستقیم در جدول ثبت نمایید.
             </p>
           </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5">
-            <div className="font-bold text-teal-800">۴. صدور فیش، چاپ و بکاپ</div>
+          <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 space-y-1">
+            <div className="font-bold text-emerald-900">۴. پرداخت نهایی و فیش</div>
             <p className="text-slate-600 leading-5">
-              فیش‌ها را چاپ یا به اکسل منتقل کنید؛ سپس در انتهای ماه دوره را قفل و بکاپ JSON ذخیره نمایید.
+              پرداخت نهایی بر اساس احکام و کارکرد محاسبه می‌شود؛ سپس فیش‌ها را چاپ و بکاپ بگیرید.
             </p>
           </div>
         </div>
       </CollapsibleCard>
 
       {/* Module Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {GUIDE_SECTIONS.map((item) => {
           const Icon = item.icon;
           return (
@@ -2032,9 +2077,11 @@ export const HelpGuidePage: React.FC<HelpGuidePageProps> = ({
           );
         })}
       </div>
+      </div>
+      )}
 
       {/* Tip Footer */}
-      <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-950">
+      <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-950">
         <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="leading-5">
           <strong>نکته مهم نگهداری اطلاعات:</strong> تمامی اطلاعات راهنما و فایل‌های اسکن‌شده به‌صورت آفلاین در مرورگر و دستگاه شما ذخیره می‌شوند. برای اطمینان بیشتر پیش از بستن دوره یا تغییر سیستم، از دکمه <strong>«بکاپ‌گیری»</strong> در پایین منوی کناری نسخه پشتیبان JSON تهیه کنید.

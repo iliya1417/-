@@ -364,63 +364,62 @@ export const FinalPaymentsPage: React.FC<FinalPaymentsPageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Summary KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">
-            مشمولین پرداخت نهایی ({formatPeriodLabel(periodKey)})
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-gradient-to-br from-sky-50/70 to-white border border-sky-200 rounded-xl px-4 py-3">
+          <p className="text-[11px] text-sky-900 font-semibold">
+            مشمولین پرداخت ({formatPeriodLabel(periodKey)})
           </p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+          <p className="mt-1 text-lg sm:text-xl font-bold text-slate-900 font-mono-num tabular-nums">
             {toPersianDigits(allActiveStats.payableCount)}{' '}
-            <span className="text-xs font-normal text-slate-500">
-              از {toPersianDigits(allActiveStats.activeCount)} کارمند فعال
+            <span className="text-[11px] font-normal text-slate-500">
+              از {toPersianDigits(allActiveStats.activeCount)} فعال
             </span>
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">
-            جمع ناخالص و پرداخت‌های دستی
+        <div className="bg-gradient-to-br from-indigo-50/70 to-white border border-indigo-200 rounded-xl px-4 py-3">
+          <p className="text-[11px] text-indigo-900 font-semibold">
+            جمع ناخالص و دستی
           </p>
-          <p className="mt-1.5 text-xl font-semibold text-slate-900 font-mono-num tabular-nums">
+          <p className="mt-1 text-base sm:text-lg font-bold text-slate-900 font-mono-num tabular-nums">
             {formatMoney(allActiveStats.grossTotal)}{' '}
-            <span className="text-xs font-normal text-slate-500">{currency}</span>
+            <span className="text-[11px] font-normal text-slate-500">{currency}</span>
           </p>
-          <p className="mt-1 text-[11px] text-slate-500 font-mono-num">
-            سهم پرداخت دستی دوره: {formatMoney(allActiveStats.manualOnlyTotal)}{' '}
-            {currency}
+          <p className="mt-0.5 text-[10px] text-slate-500 font-mono-num">
+            دستی: {formatMoney(allActiveStats.manualOnlyTotal)} {currency}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">
-            جمع کل کسورات (بیمه، مالیات، وام، مساعده)
+        <div className="bg-gradient-to-br from-rose-50/70 to-white border border-rose-200 rounded-xl px-4 py-3">
+          <p className="text-[11px] text-rose-900 font-semibold">
+            جمع کسورات (بیمه، مالیات، کسری...)
           </p>
-          <p className="mt-1.5 text-xl font-semibold text-rose-700 font-mono-num tabular-nums">
+          <p className="mt-1 text-base sm:text-lg font-bold text-rose-700 font-mono-num tabular-nums">
             {formatMoney(allActiveStats.deductionsTotal)}{' '}
-            <span className="text-xs font-normal text-slate-500">{currency}</span>
+            <span className="text-[11px] font-normal text-slate-500">{currency}</span>
           </p>
         </div>
 
-        <div className="bg-teal-50/70 border border-teal-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-teal-900 font-semibold flex items-center gap-1.5">
-            <Wallet className="w-3.5 h-3.5 text-teal-700" aria-hidden="true" />
-            <span>جمع پرداخت نهایی کل پرسنل</span>
+        <div className="bg-gradient-to-br from-emerald-50 to-teal-50/60 border border-emerald-200 rounded-xl px-4 py-3">
+          <p className="text-[11px] text-emerald-900 font-semibold flex items-center gap-1.5">
+            <Wallet className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+            <span>جمع پرداخت نهایی کل</span>
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-teal-800 font-mono-num tabular-nums">
+          <p className="mt-1 text-lg sm:text-xl font-bold text-emerald-800 font-mono-num tabular-nums">
             {formatMoney(allActiveStats.netTotal)}{' '}
-            <span className="text-xs font-medium text-teal-700">{currency}</span>
+            <span className="text-[11px] font-medium text-emerald-700">{currency}</span>
           </p>
         </div>
       </div>
 
       {/* Applied Yearly Settings Summary Strip */}
-      <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 no-print">
+      <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 no-print">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="font-semibold text-slate-900">
-              نرخ‌ها و تنظیمات اعمال‌شده برای سال {toPersianDigits(activeYear)} (مبنای ماه{' '}
+              نرخ‌ها و تنظیمات اعمال‌شده سال {toPersianDigits(activeYear)} (مبنای{' '}
               {toPersianDigits(getPeriodDays(getMonthFromPeriodKey(periodKey)))} روزه):
             </span>
             <span
@@ -467,8 +466,9 @@ export const FinalPaymentsPage: React.FC<FinalPaymentsPageProps> = ({
 
       {/* Main Final Payment Per Employee Card */}
       <CollapsibleCard
+        accent="emerald"
         title={`جدول پرداخت نهایی هر کارمند — ${formatPeriodLabel(periodKey)}`}
-        subtitle="محاسبه نهایی حقوق هر کارمند بر اساس حقوق پایه ارسال‌شده، کارکرد، کسورات، شماره حساب بانکی و مبلغ خالص قابل پرداخت"
+        subtitle="محاسبه نهایی حقوق هر کارمند بر اساس احکام وارده، کارکرد دستی، اضافه‌کار، کسری ساعت و کسورات"
         defaultOpen={true}
         resizable={true}
         defaultSize="lg"
@@ -852,6 +852,9 @@ export const FinalPaymentsPage: React.FC<FinalPaymentsPageProps> = ({
                                   slip.loanDeduction > 0
                                     ? `وام ${formatMoney(slip.loanDeduction)}`
                                     : '',
+                                  slip.deficitDeduction > 0
+                                    ? `کسری ساعت (${toPersianDigits(slip.deficitHours)}س) ${formatMoney(slip.deficitDeduction)}`
+                                    : '',
                                   slip.advancePayment + slip.otherDeductions > 0
                                     ? `سایر ${formatMoney(
                                         slip.advancePayment +
@@ -939,11 +942,12 @@ export const FinalPaymentsPage: React.FC<FinalPaymentsPageProps> = ({
       </CollapsibleCard>
 
       {/* Bank & Department Breakdown Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <CollapsibleCard
+          accent="sky"
           title="جمع پرداخت نهایی به تفکیک بانک عامل"
           subtitle="مناسب برای آماده‌سازی فایل حواله و پرداخت‌های بانکی"
-          defaultOpen={true}
+          defaultOpen={false}
           resizable={false}
         >
           {bankBreakdown.length === 0 ? (
@@ -985,9 +989,10 @@ export const FinalPaymentsPage: React.FC<FinalPaymentsPageProps> = ({
         </CollapsibleCard>
 
         <CollapsibleCard
+          accent="indigo"
           title="جمع پرداخت نهایی به تفکیک دپارتمان / واحد"
           subtitle="تفکیک هزینه و خالص پرداختی نهایی هر واحد سازمانی"
-          defaultOpen={true}
+          defaultOpen={false}
           resizable={false}
         >
           {departmentBreakdown.length === 0 ? (

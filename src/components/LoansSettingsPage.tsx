@@ -1053,30 +1053,30 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
       {activeTab === 'loans' ? (
         <div className="space-y-5">
           {/* Loan KPI Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-              <p className="text-xs text-slate-500 font-medium">تعداد وام‌های فعال</p>
-              <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-gradient-to-l from-teal-50/70 via-white to-white border border-teal-200 rounded-xl px-4 py-3 shadow-2xs">
+              <p className="text-[11px] text-teal-800 font-semibold">تعداد وام‌های فعال</p>
+              <p className="mt-1 text-xl font-bold text-slate-900 font-mono-num tabular-nums">
                 {toPersianDigits(loans.filter((l) => l.status === 'active').length)}{' '}
                 <span className="text-xs font-normal text-slate-500">
                   از {toPersianDigits(loans.length)} پرونده
                 </span>
               </p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-              <p className="text-xs text-slate-500 font-medium">
+            <div className="bg-gradient-to-l from-indigo-50/70 via-white to-white border border-indigo-200 rounded-xl px-4 py-3 shadow-2xs">
+              <p className="text-[11px] text-indigo-800 font-semibold">
                 جمع اقساط کسرشونده در {formatPeriodLabel(periodKey)}
               </p>
-              <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+              <p className="mt-1 text-xl font-bold text-indigo-950 font-mono-num tabular-nums">
                 {formatMoney(activeMonthlyInstallments)}{' '}
                 <span className="text-xs font-normal text-slate-500">
                   {settings.currency}
                 </span>
               </p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-              <p className="text-xs text-slate-500 font-medium">مانده کل مطالبات وام</p>
-              <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+            <div className="bg-gradient-to-l from-amber-50/70 via-white to-white border border-amber-200 rounded-xl px-4 py-3 shadow-2xs">
+              <p className="text-[11px] text-amber-800 font-semibold">مانده کل مطالبات وام</p>
+              <p className="mt-1 text-xl font-bold text-amber-950 font-mono-num tabular-nums">
                 {formatMoney(totalRemainingLoans)}{' '}
                 <span className="text-xs font-normal text-slate-500">
                   {settings.currency}
@@ -1089,6 +1089,7 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
           <CollapsibleCard
             title="فهرست وام‌ها و اقساط کارمندان"
             subtitle="قابل جمع‌شدن و تغییر اندازه کادر"
+            accent="teal"
             badge={`${toPersianDigits(loans.length)} پرونده`}
             resizable
             bodyClassName="p-0"
@@ -1459,7 +1460,7 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
                   <span>
                     نرخ‌ها و اعداد سال {toPersianDigits(lastSavedBanner.year)} با موفقیت ثبت شد
                     {lastSavedBanner.activated
-                      ? ' و در صفحه ۷ (پرداخت نهایی هر کارمند) برای کل پرسنل فعال اعمال گردید.'
+                      ? ' و در صفحه ۴ (پرداخت نهایی هر کارمند) برای کل پرسنل فعال اعمال گردید.'
                       : ' (برای مشاهده محاسبات این سال، سال دوره مالی را در بالای صفحه انتخاب کنید).'}
                   </span>
                 </div>
@@ -1477,14 +1478,15 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             )}
           </div>
 
-          <fieldset disabled={!canManageSettings} className="space-y-6 disabled:opacity-75">
+          <fieldset disabled={!canManageSettings} className="space-y-4 disabled:opacity-75">
             {/* General & Statutory Allowances */}
             <CollapsibleCard
               title={`پارامترهای عمومی و مزایای قانونی کار — سال ${toPersianDigits(targetYear)}`}
               subtitle={`مبالغ زیر بر مبنای ماه کامل (${toPersianDigits(periodDays)} روز برای ${formatPeriodLabel(periodKey)}) تنظیم و برای کارکرد ناقص متناسب با روزهای ماه محاسبه می‌شوند.`}
+              accent="teal"
               defaultOpen
               resizable
-              bodyClassName="space-y-5"
+              bodyClassName="space-y-4"
             >
             {/* Official Statutory Circular Preset Box */}
             <div
@@ -1847,9 +1849,10 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             <CollapsibleCard
               title={`مزایای اختصاصی قراردادهای ماده ۲۸ و شرکتی سروش — سال ${toPersianDigits(targetYear)}`}
               subtitle="مبالغ زیر برای کارمندان با نوع قرارداد «ماده ۲۸»، «شرکتی سروش» و بر اساس تیک‌های مجوز مزایای هر فرد پرداخت می‌شود."
-              defaultOpen
+              accent="amber"
+              defaultOpen={false}
               resizable
-              bodyClassName="space-y-5"
+              bodyClassName="space-y-4"
             >
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1976,9 +1979,10 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             <CollapsibleCard
               title={`تنظیمات نوبت‌کاری روز و شب، ضرایب اضافه‌کاری و نرخ بیمه — سال ${toPersianDigits(targetYear)}`}
               subtitle="تنظیم ضریب شیفت روز، شب‌کاری، اضافه‌کاری و سقف بیمه تامین اجتماعی"
+              accent="indigo"
               defaultOpen
               resizable
-              bodyClassName="space-y-5"
+              bodyClassName="space-y-4"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
@@ -2147,8 +2151,9 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             <CollapsibleCard
               title={`نحوه محاسبه اضافه‌کار بر اساس قانون کار و تنظیم به تفکیک هر کارمند — سال ${toPersianDigits(targetYear)}`}
               subtitle="فرمول رسمی قانون کار: (مبنای اضافه‌کار ماهانه ÷ ساعات موظفی ماهانه) × ضریب اضافه‌کار (۱.۴). برای هر کارمند می‌توانید شمول اضافه‌کار و مبنای محاسبه را مستقیماً اصلاح کنید."
+              accent="sky"
               badge={`${toPersianDigits(employees.filter((e) => isEmployeeOvertimeEligible(e)).length)} نفر مشمول اضافه‌کار`}
-              defaultOpen
+              defaultOpen={false}
               resizable
               bodyClassName="space-y-4"
             >
@@ -2493,8 +2498,9 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             <CollapsibleCard
               title={`اقلام مشمول و معاف کسر حق بیمه (مرجع سازمان تامین اجتماعی — tamin.ir) — سال ${toPersianDigits(targetYear)}`}
               subtitle="فهرست اقلام حقوق و مزایا مطابق مقررات و بخشنامه‌های سازمان تامین اجتماعی (tamin.ir) استخراج شده است؛ با تیک زدن دستی هر ردیف می‌توانید اقلام مشمول کسر حق بیمه ۷٪ کارگر و ۲۳٪ کارفرما را تعیین کنید."
+              accent="emerald"
               badge={`${toPersianDigits(selectedInsurableCount)} از ${toPersianDigits(TAMIN_INSURABLE_ITEM_DEFINITIONS.length)} قلم مشمول`}
-              defaultOpen
+              defaultOpen={false}
               resizable
               headerActions={
                 <a
@@ -2643,6 +2649,7 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             <CollapsibleCard
               title={`جدول پلکانی مالیات بر درآمد حقوق (ماهانه) — سال ${toPersianDigits(targetYear)}`}
               subtitle="مالیات هر کارمند به صورت پلکانی بر اساس درآمد مشمول مالیات محاسبه می‌شود."
+              accent="violet"
               defaultOpen
               resizable
               headerActions={
@@ -2737,7 +2744,7 @@ export const LoansSettingsPage: React.FC<LoansSettingsPageProps> = ({
             <div className="text-xs text-slate-700">
               {hasUnsavedChanges ? (
                 <span className="font-semibold text-amber-800">
-                  تغییرات اعداد سال {toPersianDigits(targetYear)} آماده ثبت و اعمال در صفحه ۷ (پرداخت نهایی هر کارمند) است.
+                  تغییرات اعداد سال {toPersianDigits(targetYear)} آماده ثبت و اعمال در صفحه ۴ (پرداخت نهایی هر کارمند) است.
                 </span>
               ) : (
                 <span>

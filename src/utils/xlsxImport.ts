@@ -2291,6 +2291,9 @@ export function importPayrollReportFromRows(
   const otherDedCol = headers.findIndex(
     (h) => h.includes('سایر کسورات') && !h.includes('مساعده')
   );
+  const deficitHoursCol = headers.findIndex(
+    (h) => (h.includes('کسری ساعت') || h.includes('کسر ساعت')) && !h.includes('مبلغ')
+  );
 
   const hasHeader =
     codeCol >= 0 ||
@@ -2425,7 +2428,8 @@ export function importPayrollReportFromRows(
       bonusCol >= 0 ||
       otherAllowCol >= 0 ||
       advanceCol >= 0 ||
-      otherDedCol >= 0;
+      otherDedCol >= 0 ||
+      deficitHoursCol >= 0;
 
     if (hasTimesheetCol) {
       const baseTs =
@@ -2474,6 +2478,10 @@ export function importPayrollReportFromRows(
           otherDedCol >= 0 && (row[otherDedCol] ?? '').trim() !== ''
             ? parseExcelNumber(row[otherDedCol])
             : baseTs.otherDeductions,
+        deficitHours:
+          deficitHoursCol >= 0 && (row[deficitHoursCol] ?? '').trim() !== ''
+            ? parseExcelNumber(row[deficitHoursCol])
+            : baseTs.deficitHours ?? 0,
       };
       upsertedTimesheets.set(emp.id, updatedTs);
       timesheetUpdatedCount += 1;
@@ -2651,6 +2659,9 @@ export function importPayslipsFromRows(
 
       if (dedLabel.includes('مساعده')) {
         nextTs.advancePayment = dedVal;
+      } else if (dedLabel.includes('کسری ساعت')) {
+        const hrs = extractHoursFromPayslipLabel(row[2] ?? '');
+        if (hrs !== null) nextTs.deficitHours = hrs;
       } else if (dedLabel.includes('سایر کسورات')) {
         nextTs.otherDeductions = dedVal;
       }

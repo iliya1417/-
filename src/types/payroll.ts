@@ -3,8 +3,6 @@ export type PageId =
   | 'payroll-data'
   | 'employment-decrees'
   | 'loans-settings'
-  | 'manual-salary-2'
-  | 'salary-tiers'
   | 'final-payments'
   | 'payslips'
   | 'reports'
@@ -134,8 +132,10 @@ export interface MonthlyTimesheet {
   employeeId: string;
   periodKey: string; // e.g. "1405-08"
   workingDays: number;
+  useManualWorkingDays?: boolean;
   enteredSalary?: number;
   overtimeHours: number;
+  deficitHours?: number;
   holidayHours: number;
   dayShiftHours?: number;
   nightShiftHours: number;
@@ -256,6 +256,8 @@ export interface ComputedPayslip {
   loanDeduction: number;
   advancePayment: number;
   otherDeductions: number;
+  deficitHours: number;
+  deficitDeduction: number;
   totalDeductions: number;
   manualAdditionalPay: number;
   manualOverrideAmount: number;
@@ -390,6 +392,8 @@ export type ParametricFieldId =
   | 'activeLoansRemainingAfter'
   | 'advancePayment'
   | 'otherDeductions'
+  | 'deficitHours'
+  | 'deficitDeduction'
   | 'totalDeductions'
   | 'netPayable'
   | 'employerInsurance'

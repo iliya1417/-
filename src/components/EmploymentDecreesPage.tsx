@@ -74,6 +74,7 @@ export interface EmploymentDecreeUpdate {
 }
 
 interface DecreeDraft {
+  baseMonthlyText: string;
   dailySeniorityText: string;
   dailyFeeText: string;
   manualOneDayPayText: string;
@@ -111,6 +112,10 @@ function buildDraftFromEmployee(
   emp: Employee,
   periodDays: number
 ): DecreeDraft {
+  const baseMonthly = Math.max(
+    0,
+    Math.round(resolveEmployeeContractBaseSalary(emp))
+  );
   const { dailySeniority } = resolveEmployeeSeniority(
     { ...emp, decreeRegistered: true },
     periodDays
@@ -121,6 +126,7 @@ function buildDraftFromEmployee(
   const insuranceCap = Math.max(0, Math.round(Number(emp.insuranceBaseCap) || 0));
 
   return {
+    baseMonthlyText: String(baseMonthly),
     dailySeniorityText: String(dailySeniority),
     dailyFeeText: dailyFee > 0 ? String(dailyFee) : '',
     manualOneDayPayText: manualOneDayPay > 0 ? String(manualOneDayPay) : '',
@@ -138,7 +144,7 @@ function parseDraftToUpdate(
   periodDays: number
 ): EmploymentDecreeUpdate {
   const safeDays = Math.max(1, Math.round(Number(periodDays) || 30));
-  const baseMonthlySalary = resolveEmployeeContractBaseSalary(emp);
+  const baseMonthlySalary = Math.max(0, parseNumericInput(draft.baseMonthlyText));
   const dailySeniority = Math.max(0, parseNumericInput(draft.dailySeniorityText));
   const seniorityAllowance = dailySeniority * safeDays;
   const dailyFee = Math.max(0, parseNumericInput(draft.dailyFeeText));
@@ -176,6 +182,7 @@ function isDraftDirty(
   );
   const curr = parseDraftToUpdate(emp, draft, periodDays);
   return (
+    orig.baseMonthlySalary !== curr.baseMonthlySalary ||
     orig.dailySeniority !== curr.dailySeniority ||
     orig.dailyFee !== curr.dailyFee ||
     orig.manualOneDayPay !== curr.manualOneDayPay ||
@@ -303,7 +310,7 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
     () =>
       activeEmployees.reduce((sum, emp) => {
         const draft = drafts[emp.id] ?? buildDraftFromEmployee(emp, periodDays);
-        const baseNum = resolveEmployeeContractBaseSalary(emp);
+        const baseNum = Math.max(0, parseNumericInput(draft.baseMonthlyText));
         const dailySeniorityNum = Math.max(
           0,
           parseNumericInput(draft.dailySeniorityText)
@@ -364,7 +371,7 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
     () =>
       filteredEmployees.map((emp) => {
         const draft = drafts[emp.id] ?? buildDraftFromEmployee(emp, periodDays);
-        const baseNum = resolveEmployeeContractBaseSalary(emp);
+        const baseNum = Math.max(0, parseNumericInput(draft.baseMonthlyText));
         const dailySeniorityNum = Math.max(
           0,
           parseNumericInput(draft.dailySeniorityText)
@@ -528,7 +535,7 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
 
     const exportRows: EmploymentDecreeExportRow[] = oneDayPayRows.map((row) => {
       const { emp, draft } = row;
-      const baseNum = resolveEmployeeContractBaseSalary(emp);
+      const baseNum = Math.max(0, parseNumericInput(draft.baseMonthlyText));
       const dailySeniorityNum = Math.max(
         0,
         parseNumericInput(draft.dailySeniorityText)
@@ -724,47 +731,47 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
   ]);
 
   return (
-    <div className="space-y-6">
-      {/* Compact Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">وضعیت ثبت احکام پرسنل فعال</p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+    <div className="space-y-4">
+      {/* Compact Colorful Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-gradient-to-l from-emerald-50/70 via-white to-white border border-emerald-200 rounded-xl px-4 py-3 shadow-2xs">
+          <p className="text-[11px] text-emerald-800 font-semibold">وضعیت ثبت احکام پرسنل فعال</p>
+          <p className="mt-1 text-xl font-bold text-slate-900 font-mono-num tabular-nums">
             {toPersianDigits(registeredActiveCount)}{' '}
-            <span className="text-xs font-normal text-emerald-700">ثبت‌شده</span>
+            <span className="text-xs font-medium text-emerald-700">ثبت‌شده</span>
             <span className="mx-1.5 text-slate-300 text-base">/</span>
-            <span className="text-xl text-amber-700">
+            <span className="text-lg text-amber-700">
               {toPersianDigits(unregisteredActiveCount)}
             </span>{' '}
-            <span className="text-xs font-normal text-amber-700">عدم ثبت</span>
+            <span className="text-xs font-medium text-amber-700">عدم ثبت</span>
           </p>
-          <p className="mt-1 text-[11px] text-slate-500 font-mono-num tabular-nums">
+          <p className="mt-0.5 text-[10px] text-slate-500 font-mono-num tabular-nums">
             دوره {formatPeriodLabel(periodKey)} ({toPersianDigits(periodDays)} روز)
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">
+        <div className="bg-gradient-to-l from-indigo-50/70 via-white to-white border border-indigo-200 rounded-xl px-4 py-3 shadow-2xs">
+          <p className="text-[11px] text-indigo-800 font-semibold">
             مجموع محاسبه حقوق روزانه احکام فعال
           </p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+          <p className="mt-1 text-xl font-bold text-indigo-950 font-mono-num tabular-nums">
             {formatMoney(totalActiveDailySalary)}{' '}
             <span className="text-xs font-normal text-slate-500">{currency}</span>
           </p>
-          <p className="mt-1 text-[11px] text-slate-500 font-mono-num tabular-nums">
+          <p className="mt-0.5 text-[10px] text-slate-500 font-mono-num tabular-nums">
             نرخ یک روز کارکرد فعال در دوره {toPersianDigits(periodDays)} روز
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg px-5 py-4">
-          <p className="text-xs text-slate-500 font-medium">
+        <div className="bg-gradient-to-l from-teal-50/70 via-white to-white border border-teal-200 rounded-xl px-4 py-3 shadow-2xs">
+          <p className="text-[11px] text-teal-800 font-semibold">
             مجموع پایه سنوات ماهانه فعال
           </p>
-          <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono-num tabular-nums">
+          <p className="mt-1 text-xl font-bold text-teal-950 font-mono-num tabular-nums">
             {formatMoney(totalActiveSeniority)}{' '}
             <span className="text-xs font-normal text-slate-500">{currency}</span>
           </p>
-          <p className="mt-1 text-[11px] text-slate-500 font-mono-num tabular-nums">
+          <p className="mt-0.5 text-[10px] text-slate-500 font-mono-num tabular-nums">
             روزانه × {toPersianDigits(periodDays)} روز دوره جاری
           </p>
         </div>
@@ -825,17 +832,17 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
       {/* CARD 1: جدول احکام استخدامی */}
       <CollapsibleCard
         id="employment-decrees-table-card"
-        accent="teal"
-        title="۱. احکام استخدامی (محاسبه حقوق روزانه، پایه سنوات و محاسبه مبنای محاسبه کارکرد)"
+        accent="indigo"
+        title="۱. احکام استخدامی (حکم حقوقی، سنوات خدمت و محاسبه روزانه)"
         subtitle={`نمایش ${toPersianDigits(filteredEmployees.length)} از ${toPersianDigits(
           employees.length
-        )} پرسنل · محاسبه حقوق روزانه و محاسبه مبنای محاسبه کارکرد بر اساس ${toPersianDigits(
+        )} پرسنل · حکم حقوقی و سنوات خدمت مبنای محاسبه کارکرد (${toPersianDigits(
           periodDays
-        )} روز دوره جاری تنظیم می‌شود`}
+        )} روز دوره جاری)`}
         badge={
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-teal-900 bg-white border border-teal-200 rounded">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-indigo-900 bg-white border border-indigo-200 rounded">
             <FileText className="w-3 h-3" aria-hidden="true" />
-            <span>ردیف ۳ سامانه</span>
+            <span>ردیف ۲ سامانه</span>
           </span>
         }
         headerActions={
@@ -968,10 +975,13 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
                     کارمند و قرارداد
                   </th>
                   <th className="py-2 px-1.5 font-medium leading-snug">
+                    حکم حقوقی ماهانه ({currency})
+                  </th>
+                  <th className="py-2 px-1.5 font-medium leading-snug">
                     محاسبه حقوق روزانه ({currency})
                   </th>
                   <th className="py-2 px-1.5 font-medium leading-snug">
-                    پایه سنوات روزانه ({currency})
+                    سنوات خدمت روزانه ({currency})
                   </th>
                   <th className="py-2 px-1.5 font-medium leading-snug">
                     محاسبه مبنای محاسبه کارکرد ({currency})
@@ -995,7 +1005,7 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
                   const isRegistered = emp.decreeRegistered !== false;
                   const isSelected = selectedEmployee?.id === emp.id;
 
-                  const baseNum = resolveEmployeeContractBaseSalary(emp);
+                  const baseNum = Math.max(0, parseNumericInput(draft.baseMonthlyText));
                   const dailySeniorityNum = Math.max(
                     0,
                     parseNumericInput(draft.dailySeniorityText)
@@ -1089,7 +1099,7 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
                       {!emp.isActive ? (
                         <>
                           <td
-                            colSpan={5}
+                            colSpan={6}
                             className="py-3 px-2 text-center text-slate-500"
                           >
                             <span className="inline-flex items-center gap-1.5 text-xs">
@@ -1103,6 +1113,31 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
                         </>
                       ) : (
                         <>
+                          {/* Monthly Decree Base Salary (حکم حقوقی ماهانه) */}
+                          <td
+                            className="py-2 px-1.5 min-w-[116px] w-[124px]"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              dir="ltr"
+                              disabled={!canManageEmployees}
+                              aria-label={`حکم حقوقی ماهانه ${emp.fullName}`}
+                              value={draft.baseMonthlyText}
+                              onChange={(e) =>
+                                updateDraft(emp.id, {
+                                  baseMonthlyText: e.target.value,
+                                })
+                              }
+                              className="w-full px-2 py-1 text-xs border border-indigo-200 rounded bg-white disabled:bg-slate-50 font-mono-num tabular-nums text-left focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
+                              placeholder="0"
+                            />
+                            <div className="mt-0.5 text-[10px] font-mono-num tabular-nums text-indigo-800 leading-tight">
+                              حکم: {formatMoney(baseNum)}
+                            </div>
+                          </td>
+
                           {/* Daily Salary (محاسبه حقوق روزانه - auto or manual) */}
                           <td
                             className="py-2 px-1.5 min-w-[122px] w-[134px]"
@@ -1355,7 +1390,7 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
             <span>خروجی اکسل (.xlsx)</span>
           </button>
         }
-        defaultOpen={true}
+        defaultOpen={false}
         resizable={false}
         bodyClassName="p-4"
       >
@@ -1536,8 +1571,8 @@ export const EmploymentDecreesPage: React.FC<EmploymentDecreesPageProps> = ({
       {/* CARD 3: جزئیات تکمیلی حکم، مزایای مشمول و سوابق تغییرات */}
       <CollapsibleCard
         id="employment-decree-details-card"
-        accent="indigo"
-        title="۳. جزئیات حکم، موارد تکمیلی (سقف بیمه، مزایا) و سوابق تغییرات"
+        accent="teal"
+        title="۳. جزئیات حکم حقوقی، سنوات و سوابق تغییرات"
         subtitle="بررسی پیش‌نمایش فرمول حکم، تنظیم روش محاسبه و شمول مزایای هر کارمند و مشاهده سوابق مقدار قبلی و جدید"
         defaultOpen={true}
         resizable={false}

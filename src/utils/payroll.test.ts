@@ -39,6 +39,7 @@ import {
   canViewReports,
   clonePayrollSettings,
   countSelectedInsurableItems,
+  createEmptyTimesheet,
   detectBankFromSheba,
   formatGroupedNumericInput,
   formatMoney,
@@ -2496,5 +2497,106 @@ test('statutory circular presets (1404 & 1405) scale by currency and apply clean
     assert.equal(slip.childEarned, 1_662_555);
   }
 });
+
+test('deficitHours calculates deficitDeduction cleanly and subtracts from netPayable', () => {
+  const emp: Employee = {
+    ...INITIAL_SEED_STATE.employees[0],
+    employmentType: 'employed',
+    salaryCalculationMode: 'daily-divided',
+    baseMonthlySalary: 22_000_000,
+    contractBaseSalary: 22_000_000,
+    seniorityAllowance: 0,
+    dailySeniority: 0,
+    dailyFee: 0,
+    manualOneDayPay: 0,
+    decreeRegistered: true,
+  };
+
+  const baseTs: MonthlyTimesheet = {
+    ...createEmptyTimesheet(emp.id, '1405-08'),
+    workingDays: 30,
+    absentDays: 0,
+    deficitHours: 0,
+  };
+
+  const zeroDeficitSlip = calculateEmployeePayslip(
+    emp,
+    baseTs,
+    [],
+    { ...DEFAULT_PAYROLL_SETTINGS, standardMonthlyHours: 220 },
+    '1405-08'
+  );
+  assert.equal(zeroDeficitSlip.deficitHours, 0);
+  assert.equal(zeroDeficitSlip.deficitDeduction, 0);
+
+  const deficitSlip = calculateEmployeePayslip(
+    emp,
+    { ...baseTs, deficitHours: 5 },
+    [],
+    { ...DEFAULT_PAYROLL_SETTINGS, standardMonthlyHours: 220 },
+    '1405-08'
+  );
+  // Hourly deficit rate = 22,000,000 / 220 = 100,000 -> 5 * 100,000 = 500,000
+  assert.equal(deficitSlip.deficitHours, 5);
+  assert.equal(deficitSlip.deficitDeduction, 500_000);
+  assert.equal(
+    deficitSlip.totalDeductions,
+    zeroDeficitSlip.totalDeductions + 500_000
+  );
+  assert.equal(
+    deficitSlip.netPayable,
+    Math.max(0, zeroDeficitSlip.netPayable - 500_000)
+  );
+
+  const lineItems = buildPayslipLineItems(deficitSlip, DEFAULT_PAYROLL_SETTINGS);
+  assert.ok(
+    lineItems.deductionRows.some(
+      (r) => r.label.includes('کسری ساعت') && r.value === 500_000
+    )
+  );
+});
+
+test('useManualWorkingDays overrides effectiveDays and prorates base salary cleanly when enabled', () => {
+  const emp: Employee = {
+    ...INITIAL_SEED_STATE.employees[0],
+    employmentType: 'employed',
+    salaryCalculationMode: 'fixed',
+    baseMonthlySalary: 30_000_000,
+    contractBaseSalary: 30_000_000,
+    seniorityAllowance: 0,
+    dailySeniority: 0,
+    dailyFee: 0,
+    manualOneDayPay: 0,
+    decreeRegistered: true,
+  };
+
+  const defaultTs: MonthlyTimesheet = {
+    ...createEmptyTimesheet(emp.id, '1405-08'),
+    workingDays: 15,
+    absentDays: 0,
+    useManualWorkingDays: false,
+  };
+  const autoSlip = calculateEmployeePayslip(
+    emp,
+    defaultTs,
+    [],
+    DEFAULT_PAYROLL_SETTINGS,
+    '1405-08'
+  );
+  // Fixed employed without manual flag keeps default effectiveDays (0) and pays full fixed salary
+  assert.equal(autoSlip.effectiveDays, 0);
+  assert.equal(autoSlip.baseSalaryEarned, 30_000_000);
+
+  const manualSlip = calculateEmployeePayslip(
+    emp,
+    { ...defaultTs, workingDays: 15, useManualWorkingDays: true },
+    [],
+    DEFAULT_PAYROLL_SETTINGS,
+    '1405-08'
+  );
+  assert.equal(manualSlip.effectiveDays, 15);
+  assert.equal(manualSlip.baseSalaryEarned, 15_000_000);
+});
+
 
 

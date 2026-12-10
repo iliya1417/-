@@ -240,19 +240,19 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
     : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
           {/* Toolbar */}
-          <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="bg-gradient-to-l from-sky-50/70 via-white to-white border border-sky-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shadow-2xs">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                ورود کارکرد و متغیرهای ماهانه — {formatPeriodLabel(periodKey)}
+              <h2 className="text-sm font-bold text-slate-900">
+                ورود کارکرد، اضافه‌کار و کسری ساعت — {formatPeriodLabel(periodKey)}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                سقف روزهای استاندارد این ماه{' '}
-                <span className="font-mono-num tabular-nums font-medium text-slate-700">
+              <p className="text-[11px] text-slate-600 mt-0.5">
+                سقف روزهای استاندارد ماه{' '}
+                <span className="font-mono-num tabular-nums font-semibold text-sky-900">
                   {toPersianDigits(periodDays)} روز
                 </span>{' '}
-                است · کارکرد فقط برای نیروهای ماده ۲۸ و شرکتی سروش نمایش و محاسبه می‌شود و برای سایر قراردادها صفر است.
+                است · کارکرد دستی، اضافه‌کار و کسری ساعت مستقیماً در محاسبه پرداخت نهایی اعمال می‌شوند.
               </p>
             </div>
 
@@ -321,14 +321,15 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
 
           {/* Collapsible & Resizable Spreadsheet Input Table */}
           <CollapsibleCard
-            title={`جدول کارکرد و نرخ روزانه پرسنل — ${formatPeriodLabel(periodKey)}`}
-            subtitle={`نمایش ${toPersianDigits(filteredEmployees.length)} کارمند فعال`}
+            accent="sky"
+            title={`جدول کارکرد دستی، اضافه‌کار و کسری ساعت — ${formatPeriodLabel(periodKey)}`}
+            subtitle={`نمایش ${toPersianDigits(filteredEmployees.length)} کارمند فعال · قابل ورود مستقیم کارکرد، اضافه‌کار و کسری ساعت`}
             defaultOpen={true}
             resizable={true}
             defaultSize="lg"
           >
             {filteredEmployees.length === 0 ? (
-              <div className="py-12 px-6 text-center">
+              <div className="py-10 px-6 text-center">
                 <p className="text-sm font-medium text-slate-700">
                   کارمند فعالی برای ثبت کارکرد وجود ندارد.
                 </p>
@@ -341,20 +342,21 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
                 <table className="w-full text-right border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-600">
-                      <th className="py-2.5 px-2 whitespace-nowrap">کارمند / پایه و سنوات</th>
-                      <th className="py-2.5 px-1.5 whitespace-nowrap">
+                      <th className="py-2 px-2 whitespace-nowrap">کارمند / پایه و سنوات</th>
+                      <th className="py-2 px-1.5 whitespace-nowrap">
                         مبلغ حقوق / روش
                       </th>
-                      <th className="py-2.5 px-1 whitespace-nowrap">کارکرد</th>
-                      <th className="py-2.5 px-1 whitespace-nowrap">غیبت</th>
-                      <th className="py-2.5 px-1.5 whitespace-nowrap">کارکرد روزانه (مبلغ)</th>
-                      <th className="py-2.5 px-1.5 whitespace-nowrap">مزایای کارکرد (عائله/فرزند/...)</th>
-                      <th className="py-2.5 px-1.5 whitespace-nowrap">اضافه‌کار (ساعت / مبلغ)</th>
-                      <th className="py-2.5 px-1 whitespace-nowrap">شیفت روز</th>
-                      <th className="py-2.5 px-1 whitespace-nowrap">پاداش</th>
-                      <th className="py-2.5 px-1 whitespace-nowrap">مساعده</th>
-                      <th className="py-2.5 px-1.5 whitespace-nowrap">خالص تخمینی</th>
-                      <th className="py-2.5 px-2 whitespace-nowrap text-left">
+                      <th className="py-2 px-1 whitespace-nowrap">کارکرد (روز)</th>
+                      <th className="py-2 px-1 whitespace-nowrap">غیبت</th>
+                      <th className="py-2 px-1.5 whitespace-nowrap">کارکرد روزانه (مبلغ)</th>
+                      <th className="py-2 px-1.5 whitespace-nowrap">مزایای کارکرد</th>
+                      <th className="py-2 px-1.5 whitespace-nowrap">اضافه‌کار (ساعت / مبلغ)</th>
+                      <th className="py-2 px-1.5 whitespace-nowrap">کسری ساعت (ساعت / کسر)</th>
+                      <th className="py-2 px-1 whitespace-nowrap">شیفت روز</th>
+                      <th className="py-2 px-1 whitespace-nowrap">پاداش</th>
+                      <th className="py-2 px-1 whitespace-nowrap">مساعده</th>
+                      <th className="py-2 px-1.5 whitespace-nowrap">خالص تخمینی</th>
+                      <th className="py-2 px-2 whitespace-nowrap text-left">
                         جزئیات
                       </th>
                     </tr>
@@ -411,22 +413,21 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
                       const effectiveSeniority = decreeRegistered
                         ? resolveEmployeeSeniority(emp, periodDays).monthlySeniority
                         : 0;
-                      const hasWorkDays = isWorkDaysApplicableContract(emp.employmentType);
-                      const isWorkDaysLocked =
-                        !hasWorkDays ||
-                        isFixedMode ||
-                        (isSpecialContract &&
-                          Boolean(specialWork?.hasValidCalculation)) ||
-                        (isSoroush && !(specialWork?.hasValidCalculation ?? false));
-                      const displayedWorkingDays = !hasWorkDays
-                        ? 0
-                        : isSpecialContract && specialWork?.hasValidCalculation
-                          ? specialWork.roundedWorkingDays
-                          : isSoroush
-                            ? periodDays
-                            : isFixedMode
+                      const hasWorkDays =
+                        Boolean(ts.useManualWorkingDays) ||
+                        isWorkDaysApplicableContract(emp.employmentType);
+                      const isWorkDaysLocked = false;
+                      const displayedWorkingDays = ts.useManualWorkingDays
+                        ? ts.workingDays
+                        : !hasWorkDays
+                          ? periodDays
+                          : isSpecialContract && specialWork?.hasValidCalculation
+                            ? specialWork.roundedWorkingDays
+                            : isSoroush
                               ? periodDays
-                              : ts.workingDays;
+                              : isFixedMode
+                                ? periodDays
+                                : ts.workingDays;
 
                       return (
                         <tr
@@ -571,46 +572,60 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
                           </td>
 
                           <td className="py-2 px-1 whitespace-nowrap">
-                            <input
-                              type="number"
-                              min={0}
-                              max={
-                                isSpecialContract && specialWork?.hasValidCalculation
-                                  ? Math.max(99, specialWork.roundedWorkingDays)
-                                  : isDailyDivided && soroushInfo.usedEnteredSalary
-                                    ? 99
-                                    : periodDays
-                              }
-                              step={
-                                !isSpecialContract &&
-                                isDailyDivided &&
-                                soroushInfo.usedEnteredSalary
-                                  ? '0.01'
-                                  : '1'
-                              }
-                              disabled={!canEnterSalaries || isWorkDaysLocked}
-                              aria-label={`روز کارکرد ${emp.fullName}`}
-                              value={displayedWorkingDays}
-                              onChange={(e) =>
-                                updateField(
-                                  emp.id,
-                                  'workingDays',
-                                  Math.max(
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={99}
+                                step="0.5"
+                                disabled={!canEnterSalaries || isWorkDaysLocked}
+                                aria-label={`روز کارکرد ${emp.fullName}`}
+                                value={displayedWorkingDays}
+                                onChange={(e) => {
+                                  if (!canEnterSalaries) return;
+                                  const nextVal = Math.max(
                                     0,
-                                    Math.min(periodDays, Number(e.target.value) || 0)
-                                  )
-                                )
-                              }
-                              className="w-14 px-1.5 py-1 text-xs border border-slate-200 rounded bg-white disabled:bg-slate-50 disabled:text-slate-700 disabled:font-semibold font-mono-num tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
-                            />
+                                    Math.min(99, Number(e.target.value) || 0)
+                                  );
+                                  onUpsertTimesheet({
+                                    ...ts,
+                                    workingDays: nextVal,
+                                    useManualWorkingDays: true,
+                                  });
+                                }}
+                                className={`w-14 px-1.5 py-1 text-xs border rounded bg-white disabled:bg-slate-50 font-mono-num tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 ${
+                                  ts.useManualWorkingDays
+                                    ? 'border-sky-400 text-sky-900 font-semibold'
+                                    : 'border-slate-200'
+                                }`}
+                              />
+                              {ts.useManualWorkingDays && canEnterSalaries && (
+                                <button
+                                  type="button"
+                                  title="بازگشت به محاسبه خودکار کارکرد"
+                                  onClick={() =>
+                                    onUpsertTimesheet({
+                                      ...ts,
+                                      useManualWorkingDays: false,
+                                      workingDays: periodDays,
+                                    })
+                                  }
+                                  className="px-1 py-0.5 text-[9px] font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded whitespace-nowrap"
+                                >
+                                  خودکار
+                                </button>
+                              )}
+                            </div>
                             <div className="text-[10px] text-slate-500 font-mono-num tabular-nums mt-0.5">
-                              {!hasWorkDays
-                                ? 'موثر: ۰'
-                                : isSpecialContract && specialWork?.hasValidCalculation
-                                  ? `رند تقسیم · موثر: ${toPersianDigits(slip.effectiveDays)}`
-                                  : isSoroush
-                                    ? `کامل · موثر: ${toPersianDigits(slip.effectiveDays)}`
-                                    : `موثر: ${toPersianDigits(slip.effectiveDays)}`}
+                              {ts.useManualWorkingDays
+                                ? `دستی · موثر: ${toPersianDigits(slip.effectiveDays)} روز`
+                                : !hasWorkDays
+                                  ? `پیش‌فرض (${toPersianDigits(periodDays)})`
+                                  : isSpecialContract && specialWork?.hasValidCalculation
+                                    ? `رند تقسیم · موثر: ${toPersianDigits(slip.effectiveDays)}`
+                                    : isSoroush
+                                      ? `کامل · موثر: ${toPersianDigits(slip.effectiveDays)}`
+                                      : `موثر: ${toPersianDigits(slip.effectiveDays)}`}
                             </div>
                           </td>
 
@@ -619,7 +634,7 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
                               type="number"
                               min={0}
                               max={periodDays}
-                              disabled={!canEnterSalaries || isFixedMode}
+                              disabled={!canEnterSalaries}
                               aria-label={`روز غیبت ${emp.fullName}`}
                               value={ts.absentDays}
                               onChange={(e) =>
@@ -714,6 +729,35 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
                               title={OVERTIME_BASE_MODE_LABELS[overtimeMode]}
                             >
                               مبنای اضافه‌کار: {formatMoney(slip.overtimeBaseAmount)}
+                            </div>
+                          </td>
+
+                          <td className="py-2 px-1.5 whitespace-nowrap">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                min={0}
+                                step={0.5}
+                                disabled={!canEnterSalaries}
+                                aria-label={`کسری ساعت ${emp.fullName}`}
+                                value={ts.deficitHours ?? 0}
+                                onChange={(e) =>
+                                  updateField(
+                                    emp.id,
+                                    'deficitHours',
+                                    Math.max(0, Number(e.target.value) || 0)
+                                  )
+                                }
+                                className="w-14 px-1.5 py-1 text-xs border border-rose-200 rounded bg-white disabled:bg-slate-50 disabled:text-slate-500 font-mono-num tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-600/20 focus:border-rose-600"
+                              />
+                              <span className="text-xs font-semibold text-rose-700 font-mono-num tabular-nums">
+                                {formatMoney(slip.deficitDeduction)}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-slate-500 font-mono-num tabular-nums mt-0.5">
+                              {slip.deficitDeduction > 0
+                                ? `کسر از خالص (${toPersianDigits(slip.deficitHours)} ساعت)`
+                                : 'بدون کسری ساعت'}
                             </div>
                           </td>
 
@@ -912,6 +956,32 @@ export const PayrollDataPage: React.FC<PayrollDataPageProps> = ({
                           )
                         }
                         className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md disabled:bg-slate-50 disabled:text-slate-500 font-mono-num tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="detail-deficit-hours"
+                        className="block text-xs font-medium text-slate-700 mb-1.5"
+                      >
+                        کسری ساعت (ساعت) — کسر: {formatMoney(detailPayslip.deficitDeduction)}{' '}
+                        {settings.currency}
+                      </label>
+                      <input
+                        id="detail-deficit-hours"
+                        type="number"
+                        min={0}
+                        step={0.5}
+                        disabled={!canEnterSalaries}
+                        value={detailTimesheet.deficitHours ?? 0}
+                        onChange={(e) =>
+                          updateField(
+                            detailEmployee.id,
+                            'deficitHours',
+                            Math.max(0, Number(e.target.value) || 0)
+                          )
+                        }
+                        className="w-full px-3 py-2 text-sm border border-rose-200 rounded-md disabled:bg-slate-50 disabled:text-slate-500 font-mono-num tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-600/20 focus:border-rose-600"
                       />
                     </div>
 
